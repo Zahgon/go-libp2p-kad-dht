@@ -30,119 +30,42 @@ type TimeSeries[T Numeric] struct {
 
 // NewTimeSeries creates a new TimeSeries for the given numeric type with the specified retention period.
 func NewTimeSeries[T Numeric](retention time.Duration) TimeSeries[T] {
-	return TimeSeries[T]{
-		data:      deque.Deque[timeEntry[T]]{},
-		retention: retention,
-		weighted:  false,
-	}
+	_ = "STUB: not implemented"
+	return nil
 }
 
 // NewWeightedTimeSeries creates a new TimeSeries that supports weighted values.
 func NewWeightedTimeSeries[T Numeric](retention time.Duration) TimeSeries[T] {
-	return TimeSeries[T]{
-		data:      deque.Deque[timeEntry[T]]{},
-		retention: retention,
-		weighted:  true,
-	}
+	_ = "STUB: not implemented"
+	return nil
 }
 
 // Add records a new value with the current timestamp and weight 1.
-func (t *TimeSeries[T]) Add(value T) {
-	t.AddWeighted(value, 1)
-}
+func (t *TimeSeries[T]) Add(value T) { _ = "STUB: not implemented"; return }
 
 // AddWeighted records a new value with the current timestamp and specified weight.
 // For non-weighted series, the weight parameter is ignored.
-func (t *TimeSeries[T]) AddWeighted(value T, weight int) {
-	now := time.Now()
-	if !t.weighted {
-		weight = 1
-	}
-
-	t.mutex.Lock()
-	defer t.mutex.Unlock()
-	t.data.PushBack(timeEntry[T]{timestamp: now, value: value, weight: weight})
-	t.gc(now)
-}
+func (t *TimeSeries[T]) AddWeighted(value T, weight int) { _ = "STUB: not implemented"; return }
 
 // Sum returns the sum of all values within the retention window.
 // For weighted series, returns the weighted sum (sum of value * weight).
-func (t *TimeSeries[T]) Sum() T {
-	t.mutex.Lock()
-	defer t.mutex.Unlock()
-	return t.sumUnlocked()
-}
+func (t *TimeSeries[T]) Sum() T { _ = "STUB: not implemented"; return *new(T) }
 
 // sumUnlocked returns the sum without acquiring the mutex.
 // The caller must hold the mutex.
-func (t *TimeSeries[T]) sumUnlocked() T {
-	t.gc(time.Now())
-
-	var sum T
-	for i := 0; i < t.data.Len(); i++ {
-		entry := t.data.At(i)
-		if t.weighted {
-			sum += entry.value * T(entry.weight)
-		} else {
-			sum += entry.value
-		}
-	}
-	return sum
-}
+func (t *TimeSeries[T]) sumUnlocked() T { _ = "STUB: not implemented"; return *new(T) }
 
 // Avg returns the average of all values within the retention window.
 // For weighted series, returns the weighted average (weighted sum / total weight).
 // For non-weighted series, returns the arithmetic mean.
-func (t *TimeSeries[T]) Avg() float64 {
-	t.mutex.Lock()
-	defer t.mutex.Unlock()
-
-	t.gc(time.Now())
-
-	length := t.data.Len()
-	if length == 0 {
-		return 0
-	}
-
-	if t.weighted {
-		var weightedSum T
-		var totalWeight int
-		for i := range length {
-			entry := t.data.At(i)
-			weightedSum += entry.value * T(entry.weight)
-			totalWeight += entry.weight
-		}
-		if totalWeight == 0 {
-			return 0
-		}
-		return float64(weightedSum) / float64(totalWeight)
-	} else {
-		sum := t.sumUnlocked()
-		return float64(sum) / float64(length)
-	}
-}
+func (t *TimeSeries[T]) Avg() float64 { _ = "STUB: not implemented"; return 0 }
 
 // Count returns the number of entries within the retention window.
-func (t *TimeSeries[T]) Count() int {
-	t.mutex.Lock()
-	defer t.mutex.Unlock()
-
-	t.gc(time.Now())
-	return t.data.Len()
-}
+func (t *TimeSeries[T]) Count() int { _ = "STUB: not implemented"; return 0 }
 
 // gc removes entries older than the retention period.
 // The caller must hold the mutex.
-func (t *TimeSeries[T]) gc(now time.Time) {
-	cutoff := now.Add(-t.retention)
-	for t.data.Len() > 0 {
-		if t.data.Front().timestamp.Before(cutoff) {
-			t.data.PopFront()
-		} else {
-			break
-		}
-	}
-}
+func (t *TimeSeries[T]) gc(now time.Time) { _ = "STUB: not implemented"; return }
 
 // IntTimeSeries is a convenience type alias for TimeSeries[int64].
 type IntTimeSeries = TimeSeries[int64]
@@ -153,12 +76,14 @@ type FloatTimeSeries = TimeSeries[float64]
 // NewIntTimeSeries creates a new TimeSeries for int64 values with the specified retention period.
 // This is a convenience constructor for backward compatibility.
 func NewIntTimeSeries(retention time.Duration) IntTimeSeries {
-	return NewTimeSeries[int64](retention)
+	_ = "STUB: not implemented"
+	return *new(IntTimeSeries)
 }
 
 // NewFloatTimeSeries creates a new weighted TimeSeries for float64 values with the specified retention period.
 // This series supports weighted values and calculates weighted averages.
 // This is a convenience constructor for backward compatibility.
 func NewFloatTimeSeries(retention time.Duration) FloatTimeSeries {
-	return NewWeightedTimeSeries[float64](retention)
+	_ = "STUB: not implemented"
+	return *new(FloatTimeSeries)
 }

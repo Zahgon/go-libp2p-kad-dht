@@ -6,23 +6,8 @@ import (
 
 type CtxMutex chan struct{}
 
-func NewCtxMutex() CtxMutex {
-	return make(CtxMutex, 1)
-}
+func NewCtxMutex() CtxMutex { _ = "STUB: not implemented"; return *new(CtxMutex) }
 
-func (m CtxMutex) Lock(ctx context.Context) error {
-	select {
-	case m <- struct{}{}:
-		return nil
-	case <-ctx.Done():
-		return ctx.Err()
-	}
-}
+func (m CtxMutex) Lock(ctx context.Context) error { _ = "STUB: not implemented"; return nil }
 
-func (m CtxMutex) Unlock() {
-	select {
-	case <-m:
-	default:
-		panic("not locked")
-	}
-}
+func (m CtxMutex) Unlock() { _ = "STUB: not implemented"; return }

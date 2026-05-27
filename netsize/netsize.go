@@ -2,12 +2,9 @@ package netsize
 
 import (
 	"errors"
-	"math"
 	"math/big"
-	"sort"
 	"strings"
 	"sync"
-	"sync/atomic"
 	"time"
 
 	logging "github.com/ipfs/go-log/v2"
@@ -45,28 +42,13 @@ type Estimator struct {
 }
 
 func NewEstimator(localID peer.ID, rt *kbucket.RoutingTable, bucketSize int) *Estimator {
+	_ = "STUB: not implemented"
 	// initialize map to hold measurement observations
-	measurements := map[int][]measurement{}
-	for i := range bucketSize {
-		measurements[i] = []measurement{}
-	}
-
-	return &Estimator{
-		localID:      kbucket.ConvertPeerID(localID),
-		rt:           rt,
-		bucketSize:   bucketSize,
-		measurements: measurements,
-		netSizeCache: invalidEstimate,
-	}
+	return nil
 }
 
 // NormedDistance calculates the normed XOR distance of the given keys (from 0 to 1).
-func NormedDistance(p peer.ID, k ks.Key) float64 {
-	pKey := ks.XORKeySpace.Key([]byte(p))
-	ksDistance := new(big.Float).SetInt(pKey.Distance(k))
-	normedDist, _ := new(big.Float).Quo(ksDistance, keyspaceMaxFloat).Float64()
-	return normedDist
-}
+func NormedDistance(p peer.ID, k ks.Key) float64 { _ = "STUB: not implemented"; return 0 }
 
 type measurement struct {
 	distance  float64
@@ -79,145 +61,57 @@ type measurement struct {
 // the closest peers to the given key (the closest first).
 // This function expects peers to have the same length as the routing table bucket size. It also
 // strips old and limits the number of data points (favouring new).
-func (e *Estimator) Track(key string, peers []peer.ID) error {
-	e.measurementsLk.Lock()
-	defer e.measurementsLk.Unlock()
+func (e *Estimator) Track(key string, peers []peer.ID) error { _ = "STUB: not implemented"; return nil }
 
-	// sanity check
-	if len(peers) != e.bucketSize {
-		return ErrWrongNumOfPeers
-	}
+// sanity check
 
-	logger.Debugw("Tracking peers for key", "key", key)
+// invalidate cache
 
-	now := time.Now()
+// Calculate weight for the peer distances.
 
-	// invalidate cache
-	atomic.StoreInt32(&e.netSizeCache, invalidEstimate)
+// Map given key to the Kademlia key space (hash it)
 
-	// Calculate weight for the peer distances.
-	weight := e.calcWeight(key, peers)
+// the maximum age timestamp of the measurement data points
 
-	// Map given key to the Kademlia key space (hash it)
-	ksKey := ks.XORKeySpace.Key([]byte(key))
+// Construct measurement struct
 
-	// the maximum age timestamp of the measurement data points
-	maxAgeTs := now.Add(-MaxMeasurementAge)
+// find the smallest index of a measurement that is still in the allowed time window
+// all measurements with a lower index should be discarded as they are too old
 
-	for i, p := range peers {
-		// Construct measurement struct
-		m := measurement{
-			distance:  NormedDistance(p, ksKey),
-			weight:    weight,
-			timestamp: now,
-		}
+// if measurements are outside the allowed time window remove them.
+// idx == n - there is no measurement in the allowed time window -> reset slice
+// idx == 0 - the normal case where we only have valid entries
+// idx != 0 - there is a mix of valid and obsolete entries
 
-		measurements := append(e.measurements[i], m)
-
-		// find the smallest index of a measurement that is still in the allowed time window
-		// all measurements with a lower index should be discarded as they are too old
-		n := len(measurements)
-		idx := sort.Search(n, func(j int) bool {
-			return measurements[j].timestamp.After(maxAgeTs)
-		})
-
-		// if measurements are outside the allowed time window remove them.
-		// idx == n - there is no measurement in the allowed time window -> reset slice
-		// idx == 0 - the normal case where we only have valid entries
-		// idx != 0 - there is a mix of valid and obsolete entries
-		if idx != 0 {
-			x := make([]measurement, n-idx)
-			copy(x, measurements[idx:])
-			measurements = x
-		}
-
-		// if the number of data points exceed the max threshold, strip oldest measurement data points.
-		if len(measurements) > MaxMeasurementsThreshold {
-			measurements = measurements[len(measurements)-MaxMeasurementsThreshold:]
-		}
-
-		e.measurements[i] = measurements
-	}
-
-	return nil
-}
+// if the number of data points exceed the max threshold, strip oldest measurement data points.
 
 // NetworkSize instructs the Estimator to calculate the current network size estimate.
 func (e *Estimator) NetworkSize() (int32, error) {
+	_ = "STUB: not implemented"
 	// return cached calculation lock-free (fast path)
-	if estimate := atomic.LoadInt32(&e.netSizeCache); estimate != invalidEstimate {
-		logger.Debugw("Cached network size estimation", "estimate", estimate)
-		return estimate, nil
-	}
-
-	e.measurementsLk.Lock()
-	defer e.measurementsLk.Unlock()
-
-	// Check a second time. This is needed because we maybe had to wait on another goroutine doing the computation.
-	// Then the computation was just finished by the other goroutine, and we don't need to redo it.
-	if estimate := e.netSizeCache; estimate != invalidEstimate {
-		logger.Debugw("Cached network size estimation", "estimate", estimate)
-		return estimate, nil
-	}
-
-	// remove obsolete data points
-	e.garbageCollect()
-
-	// initialize slices for linear fit
-	xs := make([]float64, e.bucketSize)
-	ys := make([]float64, e.bucketSize)
-	yerrs := make([]float64, e.bucketSize)
-
-	for i := 0; i < e.bucketSize; i++ {
-		observationCount := len(e.measurements[i])
-
-		// If we don't have enough data to reasonably calculate the network size, return early
-		if observationCount < MinMeasurementsThreshold {
-			return 0, ErrNotEnoughData
-		}
-
-		// Calculate Average Distance
-		sumDistances := 0.0
-		sumWeights := 0.0
-		for _, m := range e.measurements[i] {
-			sumDistances += m.weight * m.distance
-			sumWeights += m.weight
-		}
-		distanceAvg := sumDistances / sumWeights
-
-		// Calculate standard deviation
-		sumWeightedDiffs := 0.0
-		for _, m := range e.measurements[i] {
-			diff := m.distance - distanceAvg
-			sumWeightedDiffs += m.weight * diff * diff
-		}
-		variance := sumWeightedDiffs / (float64(observationCount-1) / float64(observationCount) * sumWeights)
-		distanceStd := math.Sqrt(variance)
-
-		// Track calculations
-		xs[i] = float64(i + 1)
-		ys[i] = distanceAvg
-		yerrs[i] = distanceStd
-	}
-
-	// Calculate linear regression (assumes the line goes through the origin)
-	var x2Sum, xySum float64
-	for i, xi := range xs {
-		yi := ys[i]
-		xySum += yerrs[i] * xi * yi
-		x2Sum += yerrs[i] * xi * xi
-	}
-	slope := xySum / x2Sum
-
-	// calculate final network size
-	netSize := int32(1/slope - 1)
-
-	// cache network size estimation
-	atomic.StoreInt32(&e.netSizeCache, netSize)
-
-	logger.Debugw("New network size estimation", "estimate", netSize)
-	return netSize, nil
+	return 0, nil
 }
+
+// Check a second time. This is needed because we maybe had to wait on another goroutine doing the computation.
+// Then the computation was just finished by the other goroutine, and we don't need to redo it.
+
+// remove obsolete data points
+
+// initialize slices for linear fit
+
+// If we don't have enough data to reasonably calculate the network size, return early
+
+// Calculate Average Distance
+
+// Calculate standard deviation
+
+// Track calculations
+
+// Calculate linear regression (assumes the line goes through the origin)
+
+// calculate final network size
+
+// cache network size estimation
 
 // calcWeight weighs data points exponentially less if they fall into a non-full bucket.
 // It weighs distance estimates based on their CPLs and bucket levels.
@@ -233,50 +127,21 @@ func (e *Estimator) NetworkSize() (int32, error) {
 // I actually thought this cannot happen as peers would have been added to the routing table before
 // the Track function gets called. But they seem sometimes not to be added.
 func (e *Estimator) calcWeight(key string, peers []peer.ID) float64 {
-	cpl := kbucket.CommonPrefixLen(kbucket.ConvertKey(key), e.localID)
-	bucketLevel := e.rt.NPeersForCpl(uint(cpl))
-
-	if bucketLevel < e.bucketSize {
-		// routing table doesn't have a full bucket. Check how many peers would fit into that bucket
-		peerLevel := 0
-		for _, p := range peers {
-			if cpl == kbucket.CommonPrefixLen(kbucket.ConvertPeerID(p), e.localID) {
-				peerLevel += 1
-			}
-		}
-
-		if peerLevel > bucketLevel {
-			return math.Pow(2, float64(peerLevel-e.bucketSize))
-		}
-	}
-
-	return math.Pow(2, float64(bucketLevel-e.bucketSize))
+	_ = "STUB: not implemented"
+	return 0
 }
+
+// routing table doesn't have a full bucket. Check how many peers would fit into that bucket
 
 // garbageCollect removes all measurements from the list that fell out of the measurement time window.
-func (e *Estimator) garbageCollect() {
-	logger.Debug("Running garbage collection")
+func (e *Estimator) garbageCollect() { _ = "STUB: not implemented"; return }
 
-	// the maximum age timestamp of the measurement data points
-	maxAgeTs := time.Now().Add(-MaxMeasurementAge)
+// the maximum age timestamp of the measurement data points
 
-	for i := 0; i < e.bucketSize; i++ {
+// find the smallest index of a measurement that is still in the allowed time window
+// all measurements with a lower index should be discarded as they are too old
 
-		// find the smallest index of a measurement that is still in the allowed time window
-		// all measurements with a lower index should be discarded as they are too old
-		n := len(e.measurements[i])
-		idx := sort.Search(n, func(j int) bool {
-			return e.measurements[i][j].timestamp.After(maxAgeTs)
-		})
-
-		// if measurements are outside the allowed time window remove them.
-		// idx == n - there is no measurement in the allowed time window -> reset slice
-		// idx == 0 - the normal case where we only have valid entries
-		// idx != 0 - there is a mix of valid and obsolete entries
-		if idx == n {
-			e.measurements[i] = []measurement{}
-		} else if idx != 0 {
-			e.measurements[i] = e.measurements[i][idx:]
-		}
-	}
-}
+// if measurements are outside the allowed time window remove them.
+// idx == n - there is no measurement in the allowed time window -> reset slice
+// idx == 0 - the normal case where we only have valid entries
+// idx != 0 - there is a mix of valid and obsolete entries

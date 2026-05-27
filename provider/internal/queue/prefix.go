@@ -3,13 +3,10 @@
 package queue
 
 import (
-	"slices"
-
 	"github.com/gammazero/deque"
 	"github.com/ipfs/go-libdht/kad/key/bit256"
 	"github.com/ipfs/go-libdht/kad/key/bitstr"
 	"github.com/ipfs/go-libdht/kad/trie"
-	"github.com/libp2p/go-libp2p-kad-dht/provider/internal/keyspace"
 )
 
 var zeroKey = bit256.ZeroKey()
@@ -29,87 +26,57 @@ type prefixQueue struct {
 // supplied prefix at the position of the first superstring in the queue, and
 // remove all superstrings from the queue. The prefixes are consolidated around
 // the shortest prefix.
-func (q *prefixQueue) Push(prefixes ...bitstr.Key) {
-	for _, prefix := range prefixes {
-		if firstRemovedIndex := q.removeSuperstrings(prefix); firstRemovedIndex >= 0 {
-			// `prefix` has superstrings in the queue. Remove them all and insert
-			// `prefix` in the queue at the location of the first removed superstring.
-			q.queue.Insert(firstRemovedIndex, prefix)
-			// Add `prefix` to prefixes trie.
-			q.prefixes.Add(prefix, struct{}{})
-		} else if _, ok := keyspace.FindPrefixOfKey(q.prefixes, prefix); !ok {
-			// No prefixes nor superstrings of `prefix` found in the queue.
-			q.queue.PushBack(prefix)
-			q.prefixes.Add(prefix, struct{}{})
-		}
-	}
-}
+func (q *prefixQueue) Push(prefixes ...bitstr.Key) { _ = "STUB: not implemented"; return }
+
+// `prefix` has superstrings in the queue. Remove them all and insert
+// `prefix` in the queue at the location of the first removed superstring.
+
+// Add `prefix` to prefixes trie.
+
+// No prefixes nor superstrings of `prefix` found in the queue.
 
 // Pop removes and returns the first prefix from the queue.
 func (q *prefixQueue) Pop() (bitstr.Key, bool) {
-	if q.queue.Len() == 0 {
-		return bitstr.Key(""), false
-	}
-	// Dequeue the first prefix from the queue.
-	prefix := q.queue.PopFront()
-	// Remove the prefix from the prefixes trie.
-	q.prefixes.Remove(prefix)
-
-	return prefix, true
+	_ = "STUB: not implemented"
+	return *new(bitstr.Key), false
 }
+
+// Dequeue the first prefix from the queue.
+
+// Remove the prefix from the prefixes trie.
 
 // Remove removes a prefix or all its superstrings from the queue, if any.
-func (q *prefixQueue) Remove(prefix bitstr.Key) bool {
-	return q.removeSuperstrings(prefix) >= 0
-}
+func (q *prefixQueue) Remove(prefix bitstr.Key) bool { _ = "STUB: not implemented"; return false }
 
 // Returns the number of prefixes in the queue.
-func (q *prefixQueue) Size() int {
-	return q.queue.Len()
-}
+func (q *prefixQueue) Size() int { _ = "STUB: not implemented"; return 0 }
 
 // Clear removes all keys from the queue and returns the number of keys that
 // were removed.
-func (q *prefixQueue) Clear() int {
-	size := q.Size()
-
-	q.queue.Clear()
-	*q.prefixes = trie.Trie[bitstr.Key, struct{}]{}
-
-	return size
-}
+func (q *prefixQueue) Clear() int { _ = "STUB: not implemented"; return 0 }
 
 // removeSuperstrings finds all superstrings of `prefix` in the trie, removes
 // them from the queue, and returns the index at which the first removal
 // occurred, or -1 if none.
 func (q *prefixQueue) removeSuperstrings(prefix bitstr.Key) int {
-	subtrie, ok := keyspace.FindSubtrie(q.prefixes, prefix)
-	if !ok {
-		return -1
-	}
-	return q.removePrefixesFromQueue(keyspace.AllKeys(subtrie, zeroKey))
+	_ = "STUB: not implemented"
+	return 0
 }
 
 // removeSubtrieFromQueue removes all keys in the provided subtrie from q.queue
 // and q.prefixes. Returns the position of the first removed key in the queue.
 func (q *prefixQueue) removePrefixesFromQueue(prefixes []bitstr.Key) int {
-	indexes := make([]int, 0, len(prefixes))
-	for _, prefix := range prefixes {
-		// Remove elements from the queue that are superstrings of `prefix`.
-		q.prefixes.Remove(prefix)
-		// Find indexes of the superstrings in the queue.
-		index := q.queue.Index(func(element bitstr.Key) bool { return element == prefix })
-		if index >= 0 {
-			indexes = append(indexes, index)
-		}
-	}
-	// Sort indexes to remove in descending order so that we can remove them
-	// without affecting the indexes of the remaining elements.
-	slices.Sort(indexes)
-	slices.Reverse(indexes)
-	// Remove items in the queue that are prefixes of `prefix`
-	for _, index := range indexes {
-		q.queue.Remove(index)
-	}
-	return indexes[len(indexes)-1] // return the position of the first removed key
+	_ = "STUB: not implemented"
+	return 0
 }
+
+// Remove elements from the queue that are superstrings of `prefix`.
+
+// Find indexes of the superstrings in the queue.
+
+// Sort indexes to remove in descending order so that we can remove them
+// without affecting the indexes of the remaining elements.
+
+// Remove items in the queue that are prefixes of `prefix`
+
+// return the position of the first removed key

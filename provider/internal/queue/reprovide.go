@@ -4,7 +4,6 @@ import (
 	"sync"
 
 	"github.com/ipfs/go-libdht/kad/key/bitstr"
-	"github.com/ipfs/go-libdht/kad/trie"
 )
 
 // ReprovideQueue is a thread-safe queue storing non-overlapping, unique
@@ -15,9 +14,7 @@ type ReprovideQueue struct {
 }
 
 // NewReprovideQueue creates a new ReprovideQueue instance.
-func NewReprovideQueue() *ReprovideQueue {
-	return &ReprovideQueue{queue: prefixQueue{prefixes: trie.New[bitstr.Key, struct{}]()}}
-}
+func NewReprovideQueue() *ReprovideQueue { _ = "STUB: not implemented"; return nil }
 
 // Enqueue adds the supplied prefix to the queue.
 //
@@ -27,44 +24,23 @@ func NewReprovideQueue() *ReprovideQueue {
 // supplied prefix at the position of the first superstring in the queue, and
 // remove all superstrings from the queue. The prefixes are consolidated around
 // the shortest prefix.
-func (q *ReprovideQueue) Enqueue(prefixes ...bitstr.Key) {
-	q.mu.Lock()
-	defer q.mu.Unlock()
-	q.queue.Push(prefixes...)
-}
+func (q *ReprovideQueue) Enqueue(prefixes ...bitstr.Key) { _ = "STUB: not implemented"; return }
 
 // Dequeue removes and returns the first prefix from the queue.
 func (q *ReprovideQueue) Dequeue() (bitstr.Key, bool) {
-	q.mu.Lock()
-	defer q.mu.Unlock()
-	return q.queue.Pop()
+	_ = "STUB: not implemented"
+	return *new(bitstr.Key), false
 }
 
 // Remove removes a prefix or all its superstrings from the queue, if any.
-func (q *ReprovideQueue) Remove(prefix bitstr.Key) bool {
-	q.mu.Lock()
-	defer q.mu.Unlock()
-	return q.queue.Remove(prefix)
-}
+func (q *ReprovideQueue) Remove(prefix bitstr.Key) bool { _ = "STUB: not implemented"; return false }
 
 // IsEmpty returns true if the queue is empty.
-func (q *ReprovideQueue) IsEmpty() bool {
-	q.mu.Lock()
-	defer q.mu.Unlock()
-	return q.queue.Size() == 0
-}
+func (q *ReprovideQueue) IsEmpty() bool { _ = "STUB: not implemented"; return false }
 
 // Size returns the number of prefixes currently in the queue.
-func (q *ReprovideQueue) Size() int {
-	q.mu.Lock()
-	defer q.mu.Unlock()
-	return q.queue.Size()
-}
+func (q *ReprovideQueue) Size() int { _ = "STUB: not implemented"; return 0 }
 
 // Clear removes all prefixes from the queue and returns the number of removed
 // prefixes.
-func (q *ReprovideQueue) Clear() int {
-	q.mu.Lock()
-	defer q.mu.Unlock()
-	return q.queue.Clear()
-}
+func (q *ReprovideQueue) Clear() int { _ = "STUB: not implemented"; return 0 }

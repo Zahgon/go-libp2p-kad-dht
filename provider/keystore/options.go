@@ -1,8 +1,6 @@
 package keystore
 
 import (
-	"fmt"
-
 	ds "github.com/ipfs/go-datastore"
 	"github.com/libp2p/go-libp2p-kad-dht/provider/internal"
 )
@@ -23,20 +21,7 @@ const (
 )
 
 // getOpts creates a config and applies Options to it.
-func getOpts(opts []Option) (config, error) {
-	cfg := config{
-		prefixBits: DefaultPrefixBits,
-		batchSize:  DefaultBatchSize,
-		loggerName: DefaultLoggerName,
-	}
-
-	for i, opt := range opts {
-		if err := opt(&cfg); err != nil {
-			return config{}, fmt.Errorf("option %d error: %w", i, err)
-		}
-	}
-	return cfg, nil
-}
+func getOpts(opts []Option) (config, error) { _ = "STUB: not implemented"; return *new(config), nil }
 
 // WithPrefixBits sets how many bits from binary keys become individual path
 // components in datastore keys. Higher values create deeper hierarchies but
@@ -44,27 +29,11 @@ func getOpts(opts []Option) (config, error) {
 //
 // Must be a multiple of 8 between 0 and 256 (inclusive) to align with byte
 // boundaries.
-func WithPrefixBits(prefixBits int) Option {
-	return func(cfg *config) error {
-		if prefixBits < 0 || prefixBits > 256 || prefixBits%8 != 0 {
-			return fmt.Errorf("invalid prefix bits %d, must be a non-negative multiple of 8 less or equal to 256", prefixBits)
-		}
-		cfg.prefixBits = prefixBits
-		return nil
-	}
-}
+func WithPrefixBits(prefixBits int) Option { _ = "STUB: not implemented"; return *new(Option) }
 
 // WithBatchSize defines the maximal number of keys per batch when reading or
 // writing to the datastore. It is typically used in Empty() and ResetCids().
-func WithBatchSize(size int) Option {
-	return func(cfg *config) error {
-		if size <= 0 {
-			return fmt.Errorf("invalid batch size %d", size)
-		}
-		cfg.batchSize = size
-		return nil
-	}
-}
+func WithBatchSize(size int) Option { _ = "STUB: not implemented"; return *new(Option) }
 
 // WithLoggerName sets the logger name for the keystore.
 //
@@ -73,15 +42,7 @@ func WithBatchSize(size int) Option {
 // needs to accept custom logger names, because multiple instances can exist
 // concurrently, and we want to distinguish the log outputs. Hence, we may need
 // to pass the logger name from outside.
-func WithLoggerName(name string) Option {
-	return func(cfg *config) error {
-		if len(name) == 0 {
-			return fmt.Errorf("logger name cannot be empty")
-		}
-		cfg.loggerName = name
-		return nil
-	}
-}
+func WithLoggerName(name string) Option { _ = "STUB: not implemented"; return *new(Option) }
 
 // DefaultResetBufferCapacity is the default ceiling on the worker buffer
 // that holds concurrent Put keys during a reset (~512K multihashes,
@@ -103,14 +64,8 @@ type ResettableKeystoreOption func(*resettableKeystoreConfig) error
 
 // KeystoreOption wraps base keystore Options for use with NewResettableKeystore.
 func KeystoreOption(opts ...Option) ResettableKeystoreOption {
-	return func(c *resettableKeystoreConfig) error {
-		for _, opt := range opts {
-			if err := opt(&c.config); err != nil {
-				return err
-			}
-		}
-		return nil
-	}
+	_ = "STUB: not implemented"
+	return *new(ResettableKeystoreOption)
 }
 
 // WithResetBufferCapacity sets the maximum number of multihashes the worker
@@ -122,13 +77,8 @@ func KeystoreOption(opts ...Option) ResettableKeystoreOption {
 // back-pressure kicks in; a smaller one trades responsiveness for memory.
 // Must be > 0. Default: DefaultResetBufferCapacity (~512K).
 func WithResetBufferCapacity(capacity int) ResettableKeystoreOption {
-	return func(c *resettableKeystoreConfig) error {
-		if capacity <= 0 {
-			return fmt.Errorf("invalid reset buffer capacity %d, must be > 0", capacity)
-		}
-		c.resetBufCap = capacity
-		return nil
-	}
+	_ = "STUB: not implemented"
+	return *new(ResettableKeystoreOption)
 }
 
 // WithDatastoreFactory configures the ResettableKeystore to use independent
@@ -143,34 +93,13 @@ func WithResetBufferCapacity(capacity int) ResettableKeystoreOption {
 // The meta datastore (for the active-namespace marker) is the positional
 // datastore argument passed to NewResettableKeystore.
 func WithDatastoreFactory(create func(string) (ds.Batching, error), destroy func(string) error) ResettableKeystoreOption {
-	return func(c *resettableKeystoreConfig) error {
-		if create == nil {
-			return fmt.Errorf("create function cannot be nil")
-		}
-		if destroy == nil {
-			return fmt.Errorf("destroy function cannot be nil")
-		}
-		c.createDs = create
-		c.destroyDs = destroy
-		return nil
-	}
+	_ = "STUB: not implemented"
+	return *new(ResettableKeystoreOption)
 }
 
 // getResettableOpts applies ResettableKeystoreOptions and returns the
 // resulting configuration.
 func getResettableOpts(opts []ResettableKeystoreOption) (resettableKeystoreConfig, error) {
-	cfg := resettableKeystoreConfig{
-		config: config{
-			prefixBits: DefaultPrefixBits,
-			batchSize:  DefaultBatchSize,
-			loggerName: DefaultLoggerName,
-		},
-		resetBufCap: DefaultResetBufferCapacity,
-	}
-	for i, opt := range opts {
-		if err := opt(&cfg); err != nil {
-			return resettableKeystoreConfig{}, fmt.Errorf("resettable option %d error: %w", i, err)
-		}
-	}
-	return cfg, nil
+	_ = "STUB: not implemented"
+	return *new(resettableKeystoreConfig), nil
 }

@@ -62,21 +62,8 @@ type ConnectivityChecker struct {
 
 // New creates a new ConnectivityChecker instance.
 func New(checkFunc func() bool, opts ...Option) (*ConnectivityChecker, error) {
-	cfg, err := getOpts(opts)
-	if err != nil {
-		return nil, err
-	}
-	c := &ConnectivityChecker{
-		done:                make(chan struct{}),
-		checkFunc:           checkFunc,
-		startDisconnected:   cfg.startDisconnected,
-		onlineCheckInterval: cfg.onlineCheckInterval,
-		onOnline:            cfg.onOnline,
-		onDisconnected:      cfg.onDisconnected,
-		onOffline:           cfg.onOffline,
-		offlineDelay:        cfg.offlineDelay,
-	}
-	return c, nil
+	_ = "STUB: not implemented"
+	return nil, nil
 }
 
 // SetCallbacks sets the onOnline and onOffline callbacks after construction.
@@ -84,14 +71,8 @@ func New(checkFunc func() bool, opts ...Option) (*ConnectivityChecker, error) {
 //
 // SetCallbacks must be called before Start().
 func (c *ConnectivityChecker) SetCallbacks(onOnline, onDisconnected, onOffline func()) {
-	c.mutex.Lock()
-	defer c.mutex.Unlock()
-	if c.closed {
-		return
-	}
-	c.onOnline = onOnline
-	c.onDisconnected = onDisconnected
-	c.onOffline = onOffline
+	_ = "STUB: not implemented"
+	return
 }
 
 // Start the ConnectivityChecker in Offline or Disconnected state, by begining
@@ -99,49 +80,30 @@ func (c *ConnectivityChecker) SetCallbacks(onOnline, onDisconnected, onOffline f
 //
 // If SetCallbacks() is used, Start() must be called after SetCallbacks().
 func (c *ConnectivityChecker) Start() {
-	c.mutex.Lock()
-	// Start probing until the node comes online
-	go func() {
-		defer c.mutex.Unlock()
+	_ = "STUB: not implemented"
 
-		if c.probe() {
-			// Node is already online
-			return
-		}
-		// Wait for node to come online
-		c.probeLoop(c.startDisconnected)
-	}()
+	// Start probing until the node comes online
+	return
 }
+
+// Node is already online
+
+// Wait for node to come online
 
 // Close stops any running connectivity checks and prevents future ones.
-func (c *ConnectivityChecker) Close() error {
-	c.closeOnce.Do(func() {
-		close(c.done)
-		c.mutex.Lock()
-		c.closed = true
-		c.mutex.Unlock()
-	})
-	return nil
-}
+func (c *ConnectivityChecker) Close() error { _ = "STUB: not implemented"; return nil }
 
 // IsOnline returns true if the node is currently online, false otherwise.
-func (c *ConnectivityChecker) IsOnline() bool {
-	return c.online.Load()
-}
+func (c *ConnectivityChecker) IsOnline() bool { _ = "STUB: not implemented"; return false }
 
 // LastStateChange returns the timestamp of the last state change.
 func (c *ConnectivityChecker) LastStateChange() time.Time {
-	c.lastStateChangeLk.Lock()
-	defer c.lastStateChangeLk.Unlock()
-	return c.lastStateChange
+	_ = "STUB: not implemented"
+	return *new(time.Time)
 }
 
 // stateChanged should be called whenever the connectivity state changes.
-func (c *ConnectivityChecker) stateChanged() {
-	c.lastStateChangeLk.Lock()
-	defer c.lastStateChangeLk.Unlock()
-	c.lastStateChange = time.Now()
-}
+func (c *ConnectivityChecker) stateChanged() { _ = "STUB: not implemented"; return }
 
 // TriggerCheck triggers an asynchronous connectivity check.
 //
@@ -152,97 +114,26 @@ func (c *ConnectivityChecker) stateChanged() {
 //   - Perform connectivity check every `offlineCheckInterval`.
 //   - Exit if context is cancelled, or ConnectivityChecker is closed.
 //   - When node is found back online, run the `backOnlineNotify` callback.
-func (c *ConnectivityChecker) TriggerCheck() {
-	if !c.mutex.TryLock() {
-		return // check already in progress
-	}
-	if c.closed {
-		c.mutex.Unlock()
-		return
-	}
-	if c.online.Load() && time.Since(c.lastCheck) < c.onlineCheckInterval {
-		c.mutex.Unlock()
-		return // last check was too recent
-	}
+func (c *ConnectivityChecker) TriggerCheck() { _ = "STUB: not implemented"; return }
 
-	go func() {
-		defer c.mutex.Unlock()
+// check already in progress
 
-		if c.checkFunc() {
-			c.lastCheck = time.Now()
-			return
-		}
+// last check was too recent
 
-		// Online -> Disconnected
-		c.stateChanged()
-		c.online.Store(false)
-		if c.onDisconnected != nil {
-			c.onDisconnected()
-		}
+// Online -> Disconnected
 
-		// Start periodic checks until node comes back Online
-		c.probeLoop(true)
-	}()
-}
+// Start periodic checks until node comes back Online
 
 // probeLoop runs connectivity probes with exponential backoff until the node
 // comes back Online, or the ConnectivityChecker is closed.
-func (c *ConnectivityChecker) probeLoop(disconnected bool) {
-	var offlineC <-chan time.Time
-	if disconnected {
-		if c.offlineDelay == 0 {
-			// Online -> Offline
-			c.stateChanged()
-			if c.onOffline != nil {
-				c.onOffline()
-			}
-		} else {
-			offlineTimer := time.NewTimer(c.offlineDelay)
-			defer offlineTimer.Stop()
-			offlineC = offlineTimer.C
-		}
-	}
+func (c *ConnectivityChecker) probeLoop(disconnected bool) { _ = "STUB: not implemented"; return }
 
-	delay := initialBackoffDelay
-	timer := time.NewTimer(delay)
-	defer timer.Stop()
-	for {
-		select {
-		case <-c.done:
-			return
-		case <-timer.C:
-			if c.probe() {
-				return
-			}
-			delay = min(2*delay, maxBackoffDelay)
-			timer.Reset(delay)
-		case <-offlineC:
-			// Disconnected -> Offline
-			c.stateChanged()
-			if c.onOffline != nil {
-				c.onOffline()
-			}
-		}
-	}
-}
+// Online -> Offline
+
+// Disconnected -> Offline
 
 // probe runs the connectivity check function once, and if the node is found
 // Online, updates the state and runs the onOnline callback.
-func (c *ConnectivityChecker) probe() bool {
-	if c.checkFunc() {
-		select {
-		case <-c.done:
-		default:
-			// Node is back Online.
-			c.online.Store(true)
+func (c *ConnectivityChecker) probe() bool { _ = "STUB: not implemented"; return false }
 
-			c.lastCheck = time.Now()
-			c.stateChanged()
-			if c.onOnline != nil {
-				c.onOnline()
-			}
-		}
-		return true
-	}
-	return false
-}
+// Node is back Online.

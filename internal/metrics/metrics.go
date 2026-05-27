@@ -36,7 +36,8 @@ const (
 // UpsertMessageType is a convenience upserts the message type
 // of a pb.Message into the KeyMessageType.
 func UpsertMessageType(m *pb.Message) attribute.KeyValue {
-	return attribute.Key(KeyMessageType).String(m.Type.String())
+	_ = "STUB: not implemented"
+	return *new(attribute.KeyValue)
 }
 
 var (
@@ -106,71 +107,32 @@ var (
 	)
 )
 
-func RecordMessageRecvOK(ctx context.Context, msgLen int64) {
-	ctxAttrSet := AttributesFromContext(ctx)
-	attrSetOpt := metric.WithAttributeSet(ctxAttrSet)
-
-	receivedMessages.Add(ctx, 1, attrSetOpt)
-	receivedBytes.Record(ctx, msgLen, attrSetOpt)
-}
+func RecordMessageRecvOK(ctx context.Context, msgLen int64) { _ = "STUB: not implemented"; return }
 
 func RecordMessageRecvErr(ctx context.Context, messageType string, msgLen int64) {
-	ctxAttrSet := AttributesFromContext(ctx)
-	attrSetOpt := metric.WithAttributeSet(ctxAttrSet)
-	attrOpt := metric.WithAttributes(attribute.Key(KeyMessageType).String("UNKNOWN"))
-
-	receivedMessages.Add(ctx, 1, attrOpt, attrSetOpt)
-	receivedMessageErrors.Add(ctx, 1, attrOpt, attrSetOpt)
-	receivedBytes.Record(ctx, msgLen, attrOpt, attrSetOpt)
+	_ = "STUB: not implemented"
+	return
 }
 
-func RecordMessageHandleErr(ctx context.Context) {
-	ctxAttrSet := AttributesFromContext(ctx)
-	attrSetOpt := metric.WithAttributeSet(ctxAttrSet)
-
-	receivedMessageErrors.Add(ctx, 1, attrSetOpt)
-}
+func RecordMessageHandleErr(ctx context.Context) { _ = "STUB: not implemented"; return }
 
 func RecordRequestLatency(ctx context.Context, latencyMs float64) {
-	ctxAttrSet := AttributesFromContext(ctx)
-	attrSetOpt := metric.WithAttributeSet(ctxAttrSet)
-
-	inboundRequestLatency.Record(ctx, latencyMs, attrSetOpt)
+	_ = "STUB: not implemented"
+	return
 }
 
-func RecordRequestSendErr(ctx context.Context) {
-	ctxAttrSet := AttributesFromContext(ctx)
-	attrSetOpt := metric.WithAttributeSet(ctxAttrSet)
-
-	sentRequests.Add(ctx, 1, attrSetOpt)
-	sentRequestErrors.Add(ctx, 1, attrSetOpt)
-}
+func RecordRequestSendErr(ctx context.Context) { _ = "STUB: not implemented"; return }
 
 func RecordRequestSendOK(ctx context.Context, sentBytesLen int64, latencyMs float64) {
-	ctxAttrSet := AttributesFromContext(ctx)
-	attrSetOpt := metric.WithAttributeSet(ctxAttrSet)
-
-	sentRequests.Add(ctx, 1, attrSetOpt)
-	sentBytes.Record(ctx, 1, attrSetOpt)
-	outboundRequestLatency.Record(ctx, latencyMs, attrSetOpt)
+	_ = "STUB: not implemented"
+	return
 }
 
 func RecordMessageSendOK(ctx context.Context, sentBytesLen int64) {
-	ctxAttrSet := AttributesFromContext(ctx)
-	attrSetOpt := metric.WithAttributeSet(ctxAttrSet)
-
-	sentMessages.Add(ctx, 1, attrSetOpt)
-	sentBytes.Record(ctx, sentBytesLen, attrSetOpt)
+	_ = "STUB: not implemented"
+	return
 }
 
-func RecordMessageSendErr(ctx context.Context) {
-	ctxAttrSet := AttributesFromContext(ctx)
-	attrSetOpt := metric.WithAttributeSet(ctxAttrSet)
+func RecordMessageSendErr(ctx context.Context) { _ = "STUB: not implemented"; return }
 
-	sentMessages.Add(ctx, 1, attrSetOpt)
-	sentMessageErrors.Add(ctx, 1, attrSetOpt)
-}
-
-func RecordNetworkSize(ctx context.Context, ns int64) {
-	networkSize.Record(ctx, int64(ns))
-}
+func RecordNetworkSize(ctx context.Context, ns int64) { _ = "STUB: not implemented"; return }

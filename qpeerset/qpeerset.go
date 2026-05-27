@@ -2,7 +2,6 @@ package qpeerset
 
 import (
 	"math/big"
-	"sort"
 
 	"github.com/libp2p/go-libp2p/core/peer"
 	ks "github.com/whyrusleeping/go-keyspace"
@@ -44,116 +43,63 @@ type queryPeerState struct {
 
 type sortedQueryPeerset QueryPeerset
 
-func (sqp *sortedQueryPeerset) Len() int {
-	return len(sqp.all)
-}
+func (sqp *sortedQueryPeerset) Len() int { _ = "STUB: not implemented"; return 0 }
 
-func (sqp *sortedQueryPeerset) Swap(i, j int) {
-	sqp.all[i], sqp.all[j] = sqp.all[j], sqp.all[i]
-}
+func (sqp *sortedQueryPeerset) Swap(i, j int) { _ = "STUB: not implemented"; return }
 
-func (sqp *sortedQueryPeerset) Less(i, j int) bool {
-	di, dj := sqp.all[i].distance, sqp.all[j].distance
-	return di.Cmp(dj) == -1
-}
+func (sqp *sortedQueryPeerset) Less(i, j int) bool { _ = "STUB: not implemented"; return false }
 
 // NewQueryPeerset creates a new empty set of peers.
 // key is the target key of the lookup that this peer set is for.
-func NewQueryPeerset(key string) *QueryPeerset {
-	return &QueryPeerset{
-		key:    ks.XORKeySpace.Key([]byte(key)),
-		all:    []queryPeerState{},
-		sorted: false,
-	}
-}
+func NewQueryPeerset(key string) *QueryPeerset { _ = "STUB: not implemented"; return nil }
 
-func (qp *QueryPeerset) find(p peer.ID) int {
-	for i := range qp.all {
-		if qp.all[i].id == p {
-			return i
-		}
-	}
-	return -1
-}
+func (qp *QueryPeerset) find(p peer.ID) int { _ = "STUB: not implemented"; return 0 }
 
-func (qp *QueryPeerset) distanceToKey(p peer.ID) *big.Int {
-	return ks.XORKeySpace.Key([]byte(p)).Distance(qp.key)
-}
+func (qp *QueryPeerset) distanceToKey(p peer.ID) *big.Int { _ = "STUB: not implemented"; return nil }
 
 // TryAdd adds the peer p to the peer set.
 // If the peer is already present, no action is taken.
 // Otherwise, the peer is added with state set to PeerHeard.
 // TryAdd returns true iff the peer was not already present.
-func (qp *QueryPeerset) TryAdd(p, referredBy peer.ID) bool {
-	if qp.find(p) >= 0 {
-		return false
-	} else {
-		qp.all = append(qp.all,
-			queryPeerState{id: p, distance: qp.distanceToKey(p), state: PeerHeard, referredBy: referredBy})
-		qp.sorted = false
-		return true
-	}
-}
+func (qp *QueryPeerset) TryAdd(p, referredBy peer.ID) bool { _ = "STUB: not implemented"; return false }
 
-func (qp *QueryPeerset) sort() {
-	if qp.sorted {
-		return
-	}
-	sort.Sort((*sortedQueryPeerset)(qp))
-	qp.sorted = true
-}
+func (qp *QueryPeerset) sort() { _ = "STUB: not implemented"; return }
 
 // SetState sets the state of peer p to s.
 // If p is not in the peerset, SetState panics.
-func (qp *QueryPeerset) SetState(p peer.ID, s PeerState) {
-	qp.all[qp.find(p)].state = s
-}
+func (qp *QueryPeerset) SetState(p peer.ID, s PeerState) { _ = "STUB: not implemented"; return }
 
 // GetState returns the state of peer p.
 // If p is not in the peerset, GetState panics.
 func (qp *QueryPeerset) GetState(p peer.ID) PeerState {
-	return qp.all[qp.find(p)].state
+	_ = "STUB: not implemented"
+	return *new(PeerState)
 }
 
 // GetReferrer returns the peer that referred us to the peer p.
 // If p is not in the peerset, GetReferrer panics.
 func (qp *QueryPeerset) GetReferrer(p peer.ID) peer.ID {
-	return qp.all[qp.find(p)].referredBy
+	_ = "STUB: not implemented"
+	return *new(peer.ID)
 }
 
 // GetClosestNInStates returns the closest to the key peers, which are in one of the given states.
 // It returns n peers or less, if fewer peers meet the condition.
 // The returned peers are sorted in ascending order by their distance to the key.
 func (qp *QueryPeerset) GetClosestNInStates(n int, states ...PeerState) (result []peer.ID) {
-	qp.sort()
-	m := make(map[PeerState]struct{}, len(states))
-	for i := range states {
-		m[states[i]] = struct{}{}
-	}
-
-	for _, p := range qp.all {
-		if _, ok := m[p.state]; ok {
-			result = append(result, p.id)
-		}
-	}
-	if len(result) >= n {
-		return result[:n]
-	}
-	return result
+	_ = "STUB: not implemented"
+	return nil
 }
 
 // GetClosestInStates returns the peers, which are in one of the given states.
 // The returned peers are sorted in ascending order by their distance to the key.
 func (qp *QueryPeerset) GetClosestInStates(states ...PeerState) (result []peer.ID) {
-	return qp.GetClosestNInStates(len(qp.all), states...)
+	_ = "STUB: not implemented"
+	return nil
 }
 
 // NumHeard returns the number of peers in state PeerHeard.
-func (qp *QueryPeerset) NumHeard() int {
-	return len(qp.GetClosestInStates(PeerHeard))
-}
+func (qp *QueryPeerset) NumHeard() int { _ = "STUB: not implemented"; return 0 }
 
 // NumWaiting returns the number of peers in state PeerWaiting.
-func (qp *QueryPeerset) NumWaiting() int {
-	return len(qp.GetClosestInStates(PeerWaiting))
-}
+func (qp *QueryPeerset) NumWaiting() int { _ = "STUB: not implemented"; return 0 }

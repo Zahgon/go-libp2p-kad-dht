@@ -1,12 +1,9 @@
 package provider
 
 import (
-	"errors"
-	"fmt"
 	"time"
 
 	"github.com/ipfs/go-datastore"
-	"github.com/libp2p/go-libp2p-kad-dht/amino"
 	pb "github.com/libp2p/go-libp2p-kad-dht/pb"
 	"github.com/libp2p/go-libp2p-kad-dht/provider/internal"
 	"github.com/libp2p/go-libp2p-kad-dht/provider/keystore"
@@ -78,67 +75,16 @@ type config struct {
 type Option func(opt *config) error
 
 // getOpts creates a config and applies Options to it.
-func getOpts(opts []Option) (config, error) {
-	cfg := config{
-		replicationFactor:               amino.DefaultBucketSize,
-		reprovideInterval:               amino.DefaultReprovideInterval,
-		maxReprovideDelay:               DefaultMaxReprovideDelay,
-		offlineDelay:                    DefaultOfflineDelay,
-		connectivityCheckOnlineInterval: DefaultConnectivityCheckOnlineInterval,
-		sendProviderRecordTimeout:       DefaultSendProviderRecordTimeout,
-		loggerName:                      DefaultLoggerName,
+func getOpts(opts []Option) (config, error) { _ = "STUB: not implemented"; return *new(config), nil }
 
-		maxWorkers:               4,
-		dedicatedPeriodicWorkers: 2,
-		dedicatedBurstWorkers:    1,
-		maxProvideConnsPerWorker: 20,
+// Apply options
 
-		addLocalRecord: func(mh mh.Multihash) error { return nil },
-
-		resumeCycle: true,
-	}
-
-	// Apply options
-	for i, opt := range opts {
-		if err := opt(&cfg); err != nil {
-			return config{}, fmt.Errorf("provider dht option %d error: %s", i, err)
-		}
-	}
-
-	// Validate config
-	if len(cfg.peerid) == 0 {
-		if cfg.host == nil {
-			return config{}, errors.New("provider config: peer id or host is required")
-		}
-		cfg.peerid = cfg.host.ID()
-	}
-	if cfg.router == nil {
-		return config{}, errors.New("provider config: router is required")
-	}
-	if cfg.msgSender == nil {
-		return config{}, errors.New("provider config: message sender is required")
-	}
-	if cfg.selfAddrs == nil {
-		return config{}, errors.New("provider config: self addrs func is required")
-	}
-	if cfg.dedicatedPeriodicWorkers+cfg.dedicatedBurstWorkers > cfg.maxWorkers {
-		return config{}, errors.New("provider config: total dedicated workers exceed max workers")
-	}
-	return cfg, nil
-}
+// Validate config
 
 // WithReplicationFactor sets the replication factor for provider records. It
 // means that during provide and reprovide operations, each provider records is
 // allocated to the ReplicationFactor closest peers in the DHT swarm.
-func WithReplicationFactor(n int) Option {
-	return func(cfg *config) error {
-		if n <= 0 {
-			return errors.New("provider config: replication factor must be a positive integer")
-		}
-		cfg.replicationFactor = n
-		return nil
-	}
-}
+func WithReplicationFactor(n int) Option { _ = "STUB: not implemented"; return *new(Option) }
 
 // WithReprovideInterval sets the interval at which regions are reprovided.
 //
@@ -159,15 +105,7 @@ func WithReplicationFactor(n int) Option {
 // schedule), or when only one-shot ad-hoc announcements are wanted.
 //
 // Negative durations are rejected.
-func WithReprovideInterval(d time.Duration) Option {
-	return func(cfg *config) error {
-		if d < 0 {
-			return errors.New("provider config: reprovide interval must be >= 0 (use 0 to disable the schedule)")
-		}
-		cfg.reprovideInterval = d
-		return nil
-	}
-}
+func WithReprovideInterval(d time.Duration) Option { _ = "STUB: not implemented"; return *new(Option) }
 
 // WithMaxReprovideDelay sets the maximum delay allowed when reproviding a
 // region. The interval between 2 reprovides of the same region is at most
@@ -175,39 +113,21 @@ func WithReprovideInterval(d time.Duration) Option {
 //
 // This parameter is necessary since regions can grow and shrink depending on
 // the network churn.
-func WithMaxReprovideDelay(d time.Duration) Option {
-	return func(cfg *config) error {
-		if d <= 0 {
-			return errors.New("provider config: max reprovide delay must be greater than 0")
-		}
-		cfg.maxReprovideDelay = d
-		return nil
-	}
-}
+func WithMaxReprovideDelay(d time.Duration) Option { _ = "STUB: not implemented"; return *new(Option) }
 
 // WithOfflineDelay sets the delay after which a disconnected node is
 // considered as offline. When a node cannot connect to peers, it is set to
 // `Disconnected`, and after `OfflineDelay` it still cannot connect to peers,
 // its state changes to `Offline`.
-func WithOfflineDelay(d time.Duration) Option {
-	return func(cfg *config) error {
-		if d < 0 {
-			return errors.New("provider config: offline delay must be non-negative")
-		}
-		cfg.offlineDelay = d
-		return nil
-	}
-}
+func WithOfflineDelay(d time.Duration) Option { _ = "STUB: not implemented"; return *new(Option) }
 
 // WithConnectivityCheckOnlineInterval sets the minimal interval for checking
 // whether the node is still online. Such a check is performed when a network
 // operation fails, and the ConnectivityCheckOnlineInterval limits how often
 // such a check is performed.
 func WithConnectivityCheckOnlineInterval(d time.Duration) Option {
-	return func(cfg *config) error {
-		cfg.connectivityCheckOnlineInterval = d
-		return nil
-	}
+	_ = "STUB: not implemented"
+	return *new(Option)
 }
 
 // WithSendProviderRecordTimeout sets the per-peer timeout applied to a single
@@ -215,73 +135,35 @@ func WithConnectivityCheckOnlineInterval(d time.Duration) Option {
 // request must not pin a provide worker goroutine indefinitely; this timeout
 // bounds the wait. Defaults to [DefaultSendProviderRecordTimeout].
 func WithSendProviderRecordTimeout(d time.Duration) Option {
-	return func(cfg *config) error {
-		if d <= 0 {
-			return errors.New("provider config: send provider record timeout must be greater than 0")
-		}
-		cfg.sendProviderRecordTimeout = d
-		return nil
-	}
+	_ = "STUB: not implemented"
+	return *new(Option)
 }
 
 // WithHost sets the libp2p host running the provider.
 // It is useful to protect the open connections and keep addresses in the
 // peerstore during provide operations. Additionally, it is used to get the
 // peer.ID if missing.
-func WithHost(h host.Host) Option {
-	return func(cfg *config) error {
-		if h == nil {
-			return errors.New("provider config: host cannot be nil")
-		}
-		cfg.host = h
-		return nil
-	}
-}
+func WithHost(h host.Host) Option { _ = "STUB: not implemented"; return *new(Option) }
 
 // WithPeerID sets the peer ID of the node running the provider.
-func WithPeerID(p peer.ID) Option {
-	return func(cfg *config) error {
-		cfg.peerid = p
-		return nil
-	}
-}
+func WithPeerID(p peer.ID) Option { _ = "STUB: not implemented"; return *new(Option) }
 
 // WithRouter sets the router used to find closest peers in the DHT.
-func WithRouter(r KadClosestPeersRouter) Option {
-	return func(cfg *config) error {
-		cfg.router = r
-		return nil
-	}
-}
+func WithRouter(r KadClosestPeersRouter) Option { _ = "STUB: not implemented"; return *new(Option) }
 
 // WithMessageSender sets the message sender used to send messages out to the
 // DHT swarm.
-func WithMessageSender(m pb.MessageSender) Option {
-	return func(cfg *config) error {
-		cfg.msgSender = m
-		return nil
-	}
-}
+func WithMessageSender(m pb.MessageSender) Option { _ = "STUB: not implemented"; return *new(Option) }
 
 // WithSelfAddrs sets the function that returns the self addresses of the node.
 // These addresses are written in the provider records advertised by the node.
-func WithSelfAddrs(f func() []ma.Multiaddr) Option {
-	return func(cfg *config) error {
-		cfg.selfAddrs = f
-		return nil
-	}
-}
+func WithSelfAddrs(f func() []ma.Multiaddr) Option { _ = "STUB: not implemented"; return *new(Option) }
 
 // WithAddLocalRecord sets the function that adds a provider record to the
 // local provider record store.
 func WithAddLocalRecord(f func(mh.Multihash) error) Option {
-	return func(cfg *config) error {
-		if f == nil {
-			return errors.New("provider config: add local record function cannot be nil")
-		}
-		cfg.addLocalRecord = f
-		return nil
-	}
+	_ = "STUB: not implemented"
+	return *new(Option)
 }
 
 // WithMaxWorkers sets the maximum number of workers that can be used for
@@ -294,78 +176,30 @@ func WithAddLocalRecord(f func(mh.Multihash) error) Option {
 // equal to DedicatedPeriodicWorkers+DedicatedBurstWorkers. The additional
 // workers that aren't dedicated to specific jobs can be used for either job
 // type where needed.
-func WithMaxWorkers(n int) Option {
-	return func(cfg *config) error {
-		if n < 0 {
-			return errors.New("provider config: max workers must be non-negative")
-		}
-		cfg.maxWorkers = n
-		return nil
-	}
-}
+func WithMaxWorkers(n int) Option { _ = "STUB: not implemented"; return *new(Option) }
 
 // WithDedicatedPeriodicWorkers sets the number of workers dedicated to
 // periodic region reprovides.
-func WithDedicatedPeriodicWorkers(n int) Option {
-	return func(cfg *config) error {
-		if n < 0 {
-			return errors.New("provider config: dedicated periodic workers must be non-negative")
-		}
-		cfg.dedicatedPeriodicWorkers = n
-		return nil
-	}
-}
+func WithDedicatedPeriodicWorkers(n int) Option { _ = "STUB: not implemented"; return *new(Option) }
 
 // WithDedicatedBurstWorkers sets the number of workers dedicated to burst
 // operations. Burst operations consist in work that isn't scheduled
 // beforehands, such as initial provides and catching up with reproviding after
 // the node went offline for a while.
-func WithDedicatedBurstWorkers(n int) Option {
-	return func(cfg *config) error {
-		if n < 0 {
-			return errors.New("provider config: dedicated burst workers must be non-negative")
-		}
-		cfg.dedicatedBurstWorkers = n
-		return nil
-	}
-}
+func WithDedicatedBurstWorkers(n int) Option { _ = "STUB: not implemented"; return *new(Option) }
 
 // WithMaxProvideConnsPerWorker sets the maximum number of connections to
 // distinct peers that can be opened by a single worker during a provide
 // operation.
-func WithMaxProvideConnsPerWorker(n int) Option {
-	return func(cfg *config) error {
-		if n <= 0 {
-			return errors.New("provider config: max provide conns per worker must be greater than 0")
-		}
-		cfg.maxProvideConnsPerWorker = n
-		return nil
-	}
-}
+func WithMaxProvideConnsPerWorker(n int) Option { _ = "STUB: not implemented"; return *new(Option) }
 
 // WithKeystore defines the Keystore used to keep track of the keys that need
 // to be reprovided.
-func WithKeystore(ks keystore.Keystore) Option {
-	return func(cfg *config) error {
-		if ks == nil {
-			return errors.New("provider config: keystore cannot be nil")
-		}
-		cfg.keystore = ks
-		return nil
-	}
-}
+func WithKeystore(ks keystore.Keystore) Option { _ = "STUB: not implemented"; return *new(Option) }
 
 // WithDatastore defines the datastore used to keep track of the keyspace
 // region reprovides and persist the provide queue on close.
-func WithDatastore(ds datastore.Batching) Option {
-	return func(cfg *config) error {
-		if ds == nil {
-			return errors.New("provider config: datastore cannot be nil")
-		}
-		cfg.datastore = ds
-		return nil
-	}
-}
+func WithDatastore(ds datastore.Batching) Option { _ = "STUB: not implemented"; return *new(Option) }
 
 // WithResumeCycle sets whether the reprovider should resume the previous
 // reprovide cycle from where it left off when the node was last shut down.
@@ -379,34 +213,15 @@ func WithDatastore(ds datastore.Batching) Option {
 // any previously persisted state. All regions will be scheduled for
 // reprovision from scratch. This is useful for testing or when you want to
 // reset the reprovide schedule.
-func WithResumeCycle(resume bool) Option {
-	return func(cfg *config) error {
-		cfg.resumeCycle = resume
-		return nil
-	}
-}
+func WithResumeCycle(resume bool) Option { _ = "STUB: not implemented"; return *new(Option) }
 
 // WithLoggerName sets the go-log logger name for the DHT provider.
-func WithLoggerName(name string) Option {
-	return func(cfg *config) error {
-		if len(name) > 0 {
-			cfg.loggerName = name
-		}
-		return nil
-	}
-}
+func WithLoggerName(name string) Option { _ = "STUB: not implemented"; return *new(Option) }
 
 // WithDhtType sets the DHT type label used in the prometheus metrics. It
 // should be used when multiple providers are running in the same process to
 // differentiate them.
-func WithDhtType(dhtType string) Option {
-	return func(cfg *config) error {
-		if len(dhtType) > 0 {
-			cfg.metricsDhtType = dhtType
-		}
-		return nil
-	}
-}
+func WithDhtType(dhtType string) Option { _ = "STUB: not implemented"; return *new(Option) }
 
 // WithSkipBootstrapReprovide sets whether the initial reprovide should be
 // skipped when the provider starts.
@@ -415,12 +230,7 @@ func WithDhtType(dhtType string) Option {
 // low bandwidth configuration and can afford to wait a full reprovide cycle
 // for all keys to be provided to the DHT. It essentially avoids a spike in
 // resource usage (memory & bandwidth) at startup.
-func WithSkipBootstrapReprovide(skip bool) Option {
-	return func(cfg *config) error {
-		cfg.skipBootstrapReprovide = skip
-		return nil
-	}
-}
+func WithSkipBootstrapReprovide(skip bool) Option { _ = "STUB: not implemented"; return *new(Option) }
 
 // WithConnectivityCallbacks sets the connectivity state change callbacks for
 // the provider's internal connectivity checker state machine.
@@ -446,10 +256,6 @@ func WithSkipBootstrapReprovide(skip bool) Option {
 // transitions and provider operations. Long-running operations should be
 // dispatched to separate goroutines.
 func WithConnectivityCallbacks(onOnline, onDisconnected, onOffline func()) Option {
-	return func(cfg *config) error {
-		cfg.connectivityCallbacks[0] = onOnline
-		cfg.connectivityCallbacks[1] = onDisconnected
-		cfg.connectivityCallbacks[2] = onOffline
-		return nil
-	}
+	_ = "STUB: not implemented"
+	return *new(Option)
 }

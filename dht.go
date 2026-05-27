@@ -2,10 +2,6 @@ package dht
 
 import (
 	"context"
-	"errors"
-	"fmt"
-	"math"
-	"math/rand"
 	"sync"
 	"time"
 
@@ -17,11 +13,8 @@ import (
 	"github.com/libp2p/go-libp2p/core/protocol"
 	"github.com/libp2p/go-libp2p/core/routing"
 	"go.opentelemetry.io/otel/attribute"
-	"go.opentelemetry.io/otel/trace"
 
-	"github.com/libp2p/go-libp2p-kad-dht/internal"
 	dhtcfg "github.com/libp2p/go-libp2p-kad-dht/internal/config"
-	"github.com/libp2p/go-libp2p-kad-dht/internal/metrics"
 	"github.com/libp2p/go-libp2p-kad-dht/netsize"
 	pb "github.com/libp2p/go-libp2p-kad-dht/pb"
 	"github.com/libp2p/go-libp2p-kad-dht/records"
@@ -33,10 +26,7 @@ import (
 
 	ds "github.com/ipfs/go-datastore"
 	logging "github.com/ipfs/go-log/v2"
-	"github.com/multiformats/go-base32"
 	ma "github.com/multiformats/go-multiaddr"
-	"go.uber.org/zap"
-	"google.golang.org/protobuf/proto"
 )
 
 const (
@@ -183,567 +173,202 @@ var (
 // If the Routing Table has more than "minRTRefreshThreshold" peers, we consider a peer as a Routing Table candidate ONLY when
 // we successfully get a query response from it OR if it send us a query.
 func New(ctx context.Context, h host.Host, options ...Option) (*IpfsDHT, error) {
-	var cfg dhtcfg.Config
-	if err := cfg.Apply(append([]Option{dhtcfg.Defaults}, options...)...); err != nil {
-		return nil, err
-	}
-	if err := cfg.ApplyFallbacks(h); err != nil {
-		return nil, err
-	}
-
-	if err := cfg.Validate(); err != nil {
-		return nil, err
-	}
-
-	dht, err := makeDHT(ctx, h, cfg)
-	if err != nil {
-		return nil, fmt.Errorf("failed to create DHT, err=%s", err)
-	}
-
-	dht.autoRefresh = cfg.RoutingTable.AutoRefresh
-
-	dht.maxRecordAge = cfg.MaxRecordAge
-	dht.enableProviders = cfg.EnableProviders
-	dht.enableValues = cfg.EnableValues
-	dht.disableFixLowPeers = cfg.DisableFixLowPeers
-
-	dht.Validator = cfg.Validator
-	dht.msgSender = cfg.MsgSenderBuilder(h, dht.protocols)
-	dht.protoMessenger, err = pb.NewProtocolMessenger(dht.msgSender)
-	if err != nil {
-		return nil, err
-	}
-
-	dht.testAddressUpdateProcessing = cfg.TestAddressUpdateProcessing
-
-	dht.auto = cfg.Mode
-	switch cfg.Mode {
-	case ModeAuto, ModeClient:
-		dht.mode = modeClient
-	case ModeAutoServer, ModeServer:
-		dht.mode = modeServer
-	default:
-		return nil, fmt.Errorf("invalid dht mode %d", cfg.Mode)
-	}
-
-	if dht.mode == modeServer {
-		if err := dht.moveToServerMode(); err != nil {
-			return nil, err
-		}
-	}
-
-	// register for event bus and network notifications
-	if err := dht.startNetworkSubscriber(); err != nil {
-		return nil, err
-	}
-
-	// go-routine to make sure we ALWAYS have RT peer addresses in the peerstore
-	// since RT membership is decoupled from connectivity
-	go dht.persistRTPeersInPeerStore()
-
-	dht.rtPeerLoop()
-
-	// Fill routing table with currently connected peers that are DHT servers
-	for _, p := range dht.host.Network().Peers() {
-		dht.peerFound(p)
-	}
-
-	dht.rtRefreshManager.Start()
-
-	// listens to the fix low peers chan and tries to fix the Routing Table
-	if !dht.disableFixLowPeers {
-		dht.runFixLowPeersLoop()
-	}
-
-	return dht, nil
+	_ = "STUB: not implemented"
+	return nil, nil
 }
+
+// register for event bus and network notifications
+
+// go-routine to make sure we ALWAYS have RT peer addresses in the peerstore
+// since RT membership is decoupled from connectivity
+
+// Fill routing table with currently connected peers that are DHT servers
+
+// listens to the fix low peers chan and tries to fix the Routing Table
 
 // NewDHT creates a new DHT object with the given peer as the 'local' host.
 // IpfsDHT's initialized with this function will respond to DHT requests,
 // whereas IpfsDHT's initialized with NewDHTClient will not.
 func NewDHT(ctx context.Context, h host.Host, dstore ds.Batching) *IpfsDHT {
-	dht, err := New(ctx, h, Datastore(dstore))
-	if err != nil {
-		panic(err)
-	}
-	return dht
+	_ = "STUB: not implemented"
+	return nil
 }
 
 // NewDHTClient creates a new DHT object with the given peer as the 'local'
 // host. IpfsDHT clients initialized with this function will not respond to DHT
 // requests. If you need a peer to respond to DHT requests, use NewDHT instead.
 func NewDHTClient(ctx context.Context, h host.Host, dstore ds.Batching) *IpfsDHT {
-	dht, err := New(ctx, h, Datastore(dstore), Mode(ModeClient))
-	if err != nil {
-		panic(err)
-	}
-	return dht
+	_ = "STUB: not implemented"
+	return nil
 }
 
 func makeDHT(ctx context.Context, h host.Host, cfg dhtcfg.Config) (*IpfsDHT, error) {
-	var protocols, serverProtocols []protocol.ID
-
-	v1proto := cfg.ProtocolPrefix + kad1
-
-	if cfg.V1ProtocolOverride != "" {
-		v1proto = cfg.V1ProtocolOverride
-	}
-
-	protocols = []protocol.ID{v1proto}
-	serverProtocols = []protocol.ID{v1proto}
-
-	dht := &IpfsDHT{
-		datastore:              cfg.Datastore,
-		self:                   h.ID(),
-		selfKey:                kb.ConvertPeerID(h.ID()),
-		peerstore:              h.Peerstore(),
-		host:                   h,
-		birth:                  time.Now(),
-		protocols:              protocols,
-		serverProtocols:        serverProtocols,
-		bucketSize:             cfg.BucketSize,
-		alpha:                  cfg.Concurrency,
-		beta:                   cfg.Resiliency,
-		lookupCheckCapacity:    cfg.LookupCheckConcurrency,
-		queryPeerFilter:        cfg.QueryPeerFilter,
-		routingTablePeerFilter: cfg.RoutingTable.PeerFilter,
-		rtPeerDiversityFilter:  cfg.RoutingTable.DiversityFilter,
-		addrFilter:             cfg.AddressFilter,
-		onRequestHook:          cfg.OnRequestHook,
-
-		fixLowPeersChan: make(chan struct{}, 1),
-
-		addPeerToRTChan:   make(chan peer.ID),
-		refreshFinishedCh: make(chan struct{}),
-
-		enableOptProv:   cfg.EnableOptimisticProvide,
-		optProvJobsPool: nil,
-	}
-
-	var maxLastSuccessfulOutboundThreshold time.Duration
-
-	// The threshold is calculated based on the expected amount of time that should pass before we
-	// query a peer as part of our refresh cycle.
-	// To grok the Math Wizardy that produced these exact equations, please be patient as a document explaining it will
-	// be published soon.
-	if cfg.Concurrency < cfg.BucketSize { // (alpha < K)
-		l1 := math.Log(float64(1) / float64(cfg.BucketSize))                              // (Log(1/K))
-		l2 := math.Log(float64(1) - (float64(cfg.Concurrency) / float64(cfg.BucketSize))) // Log(1 - (alpha / K))
-		maxLastSuccessfulOutboundThreshold = time.Duration(l1 / l2 * float64(cfg.RoutingTable.RefreshInterval))
-	} else {
-		maxLastSuccessfulOutboundThreshold = cfg.RoutingTable.RefreshInterval
-	}
-
-	// construct routing table
-	// use twice the theoretical usefulness threshold to keep older peers around longer
-	rt, err := makeRoutingTable(dht, cfg, 2*maxLastSuccessfulOutboundThreshold)
-	if err != nil {
-		return nil, fmt.Errorf("failed to construct routing table,err=%s", err)
-	}
-	dht.routingTable = rt
-	dht.bootstrapPeers = cfg.BootstrapPeers
-
-	dht.lookupCheckTimeout = cfg.RoutingTable.RefreshQueryTimeout
-
-	// init network size estimator
-	dht.nsEstimator = netsize.NewEstimator(h.ID(), rt, cfg.BucketSize)
-
-	if dht.enableOptProv {
-		dht.optProvJobsPool = make(chan struct{}, cfg.OptimisticProvideJobsPoolSize)
-	}
-
-	// create a tagged context derived from the original context
-	// the DHT context should be done when the process is closed
-	dht.ctx, dht.cancel = context.WithCancel(dht.newContextWithLocalTags(ctx))
-
-	// rt refresh manager
-	dht.rtRefreshManager, err = makeRtRefreshManager(dht, cfg, maxLastSuccessfulOutboundThreshold)
-	if err != nil {
-		return nil, fmt.Errorf("failed to construct RT Refresh Manager,err=%s", err)
-	}
-
-	if cfg.ProviderStore != nil {
-		dht.providerStore = cfg.ProviderStore
-	} else {
-		dht.providerStore, err = records.NewProviderManager(dht.ctx, h.ID(), dht.peerstore, cfg.Datastore, cfg.ProviderManagerOpts...)
-		if err != nil {
-			return nil, fmt.Errorf("initializing default provider manager (%v)", err)
-		}
-	}
-
-	dht.rtFreezeTimeout = rtFreezeTimeout
-
-	return dht, nil
+	_ = "STUB: not implemented"
+	return nil, nil
 }
+
+// The threshold is calculated based on the expected amount of time that should pass before we
+// query a peer as part of our refresh cycle.
+// To grok the Math Wizardy that produced these exact equations, please be patient as a document explaining it will
+// be published soon.
+// (alpha < K)
+// (Log(1/K))
+// Log(1 - (alpha / K))
+
+// construct routing table
+// use twice the theoretical usefulness threshold to keep older peers around longer
+
+// init network size estimator
+
+// create a tagged context derived from the original context
+// the DHT context should be done when the process is closed
+
+// rt refresh manager
 
 // lookupCheck performs a lookup request to a remote peer.ID, verifying that it is able to
 // answer it correctly
 func (dht *IpfsDHT) lookupCheck(ctx context.Context, p peer.ID) error {
+	_ = "STUB: not implemented"
 	// lookup request to p requesting for its own peer.ID
-	peerids, err := dht.protoMessenger.GetClosestPeers(ctx, p, p)
-	// p is expected to return at least 1 peer id, unless our routing table has
-	// less than bucketSize peers, in which case we aren't picky about who we
-	// add to the routing table.
-	if err == nil && len(peerids) == 0 && dht.routingTable.Size() >= dht.bucketSize {
-		return fmt.Errorf("peer %s failed to return its closest peers, got %d", p, len(peerids))
-	}
-	return err
+	return nil
 }
 
+// p is expected to return at least 1 peer id, unless our routing table has
+// less than bucketSize peers, in which case we aren't picky about who we
+// add to the routing table.
+
 func makeRtRefreshManager(dht *IpfsDHT, cfg dhtcfg.Config, maxLastSuccessfulOutboundThreshold time.Duration) (*rtrefresh.RtRefreshManager, error) {
-	keyGenFnc := func(cpl uint) (string, error) {
-		p, err := dht.routingTable.GenRandPeerID(cpl)
-		return string(p), err
-	}
-
-	queryFnc := func(ctx context.Context, key string) error {
-		_, err := dht.GetClosestPeers(ctx, key)
-		return err
-	}
-
-	r, err := rtrefresh.NewRtRefreshManager(
-		dht.ctx,
-		dht.host, dht.routingTable, cfg.RoutingTable.AutoRefresh,
-		keyGenFnc,
-		queryFnc,
-		dht.lookupCheck,
-		cfg.RoutingTable.RefreshQueryTimeout,
-		cfg.RoutingTable.RefreshInterval,
-		maxLastSuccessfulOutboundThreshold,
-		dht.refreshFinishedCh)
-
-	return r, err
+	_ = "STUB: not implemented"
+	return nil, nil
 }
 
 func makeRoutingTable(dht *IpfsDHT, cfg dhtcfg.Config, maxLastSuccessfulOutboundThreshold time.Duration) (*kb.RoutingTable, error) {
+	_ = "STUB: not implemented"
 	// make a Routing Table Diversity Filter
-	var filter *peerdiversity.Filter
-	if dht.rtPeerDiversityFilter != nil {
-		df, err := peerdiversity.NewFilter(dht.rtPeerDiversityFilter, "rt/diversity", func(p peer.ID) int {
-			return kb.CommonPrefixLen(dht.selfKey, kb.ConvertPeerID(p))
-		})
-		if err != nil {
-			return nil, fmt.Errorf("failed to construct peer diversity filter: %w", err)
-		}
-
-		filter = df
-	}
-
-	rt, err := kb.NewRoutingTable(cfg.BucketSize, dht.selfKey, time.Minute, dht.host.Peerstore(), maxLastSuccessfulOutboundThreshold, filter)
-	if err != nil {
-		return nil, err
-	}
-
-	cmgr := dht.host.ConnManager()
-
-	rt.PeerAdded = func(p peer.ID) {
-		commonPrefixLen := kb.CommonPrefixLen(dht.selfKey, kb.ConvertPeerID(p))
-		if commonPrefixLen < protectedBuckets {
-			cmgr.Protect(p, kbucketTag)
-		} else {
-			cmgr.TagPeer(p, kbucketTag, baseConnMgrScore)
-		}
-	}
-	rt.PeerRemoved = func(p peer.ID) {
-		cmgr.Unprotect(p, kbucketTag)
-		cmgr.UntagPeer(p, kbucketTag)
-
-		// try to fix the RT
-		dht.fixRTIfNeeded()
-	}
-
-	return rt, err
+	return nil, nil
 }
+
+// try to fix the RT
 
 // ProviderStore returns the provider storage object for storing and retrieving provider records.
 func (dht *IpfsDHT) ProviderStore() records.ProviderStore {
-	return dht.providerStore
+	_ = "STUB: not implemented"
+	return *
+
+	// GetRoutingTableDiversityStats returns the diversity stats for the Routing Table.
+	new(records.ProviderStore)
 }
 
-// GetRoutingTableDiversityStats returns the diversity stats for the Routing Table.
 func (dht *IpfsDHT) GetRoutingTableDiversityStats() []peerdiversity.CplDiversityStats {
-	return dht.routingTable.GetDiversityStats()
+	_ = "STUB: not implemented"
+	return nil
 }
 
 // Mode allows introspection of the operation mode of the DHT
 func (dht *IpfsDHT) Mode() ModeOpt {
-	return dht.auto
+	_ = "STUB: not implemented"
+
+	// runFixLowPeersLoop manages simultaneous requests to fixLowPeers
+	return *new(ModeOpt)
 }
 
-// runFixLowPeersLoop manages simultaneous requests to fixLowPeers
-func (dht *IpfsDHT) runFixLowPeersLoop() {
-	dht.wg.Add(1)
-	go func() {
-		defer dht.wg.Done()
-
-		dht.fixLowPeers()
-
-		ticker := time.NewTicker(periodicBootstrapInterval)
-		defer ticker.Stop()
-
-		for {
-			select {
-			case <-dht.fixLowPeersChan:
-			case <-ticker.C:
-			case <-dht.ctx.Done():
-				return
-			}
-
-			dht.fixLowPeers()
-		}
-	}()
-}
+func (dht *IpfsDHT) runFixLowPeersLoop() { _ = "STUB: not implemented"; return }
 
 // fixLowPeers tries to get more peers into the routing table if we're below the threshold
-func (dht *IpfsDHT) fixLowPeers() {
-	if dht.routingTable.Size() > minRTRefreshThreshold {
-		return
-	}
+func (dht *IpfsDHT) fixLowPeers() { _ = "STUB: not implemented"; return }
 
-	// we try to add all peers we are connected to to the Routing Table
-	// in case they aren't already there.
-	for _, p := range dht.host.Network().Peers() {
-		dht.peerFound(p)
-	}
+// we try to add all peers we are connected to to the Routing Table
+// in case they aren't already there.
 
-	// TODO Active Bootstrapping
-	// We should first use non-bootstrap peers we knew of from previous
-	// snapshots of the Routing Table before we connect to the bootstrappers.
-	// See https://github.com/libp2p/go-libp2p-kad-dht/issues/387.
-	if dht.routingTable.Size() == 0 && dht.bootstrapPeers != nil {
-		bootstrapPeers := dht.bootstrapPeers()
-		if len(bootstrapPeers) == 0 {
-			// No point in continuing, we have no peers!
-			return
-		}
+// TODO Active Bootstrapping
+// We should first use non-bootstrap peers we knew of from previous
+// snapshots of the Routing Table before we connect to the bootstrappers.
+// See https://github.com/libp2p/go-libp2p-kad-dht/issues/387.
 
-		found := 0
-		for _, i := range rand.Perm(len(bootstrapPeers)) {
-			ai := bootstrapPeers[i]
-			err := dht.Host().Connect(dht.ctx, ai)
-			if err == nil {
-				found++
-			} else {
-				logger.Warnw("failed to bootstrap", "peer", ai.ID, "error", err)
-			}
+// No point in continuing, we have no peers!
 
-			// Wait for two bootstrap peers, or try them all.
-			//
-			// Why two? In theory, one should be enough
-			// normally. However, if the network were to
-			// restart and everyone connected to just one
-			// bootstrapper, we'll end up with a mostly
-			// partitioned network.
-			//
-			// So we always bootstrap with two random peers.
-			if found == maxNBoostrappers {
-				break
-			}
-		}
-	}
+// Wait for two bootstrap peers, or try them all.
+//
+// Why two? In theory, one should be enough
+// normally. However, if the network were to
+// restart and everyone connected to just one
+// bootstrapper, we'll end up with a mostly
+// partitioned network.
+//
+// So we always bootstrap with two random peers.
 
-	// if we still don't have peers in our routing table(probably because Identify hasn't completed),
-	// there is no point in triggering a Refresh.
-	if dht.routingTable.Size() == 0 {
-		return
-	}
-
-	if dht.autoRefresh {
-		dht.rtRefreshManager.RefreshNoWait()
-	}
-}
+// if we still don't have peers in our routing table(probably because Identify hasn't completed),
+// there is no point in triggering a Refresh.
 
 // TODO This is hacky, horrible and the programmer needs to have his mother called a hamster.
 // SHOULD be removed once https://github.com/libp2p/go-libp2p/issues/800 goes in.
-func (dht *IpfsDHT) persistRTPeersInPeerStore() {
-	tickr := time.NewTicker(peerstore.RecentlyConnectedAddrTTL / 3)
-	defer tickr.Stop()
-
-	for {
-		select {
-		case <-tickr.C:
-			ps := dht.routingTable.ListPeers()
-			for _, p := range ps {
-				dht.peerstore.UpdateAddrs(p, peerstore.RecentlyConnectedAddrTTL, peerstore.RecentlyConnectedAddrTTL)
-			}
-		case <-dht.ctx.Done():
-			return
-		}
-	}
-}
+func (dht *IpfsDHT) persistRTPeersInPeerStore() { _ = "STUB: not implemented"; return }
 
 // getLocal attempts to retrieve the value from the datastore.
 //
 // returns nil, nil when either nothing is found or the value found doesn't properly validate.
 // returns nil, some_error when there's a *datastore* error (i.e., something goes very wrong)
 func (dht *IpfsDHT) getLocal(ctx context.Context, key string) (*recpb.Record, error) {
-	logger.Debugw("finding value in datastore", "key", internal.LoggableRecordKeyString(key))
-
-	rec, err := dht.getRecordFromDatastore(ctx, mkDsKey(key))
-	if err != nil {
-		logger.Warnw("get local failed", "key", internal.LoggableRecordKeyString(key), "error", err)
-		return nil, err
-	}
-
-	// Double check the key. Can't hurt.
-	if rec != nil && string(rec.GetKey()) != key {
-		logger.Errorw("BUG: found a DHT record that didn't match it's key", "expected", internal.LoggableRecordKeyString(key), "got", rec.GetKey())
-		return nil, nil
-
-	}
-	return rec, nil
+	_ = "STUB: not implemented"
+	return nil, nil
 }
+
+// Double check the key. Can't hurt.
 
 // putLocal stores the key value pair in the datastore
 func (dht *IpfsDHT) putLocal(ctx context.Context, key string, rec *recpb.Record) error {
-	data, err := proto.Marshal(rec)
-	if err != nil {
-		logger.Warnw("failed to put marshal record for local put", "error", err, "key", internal.LoggableRecordKeyString(key))
-		return err
-	}
-
-	return dht.datastore.Put(ctx, mkDsKey(key), data)
+	_ = "STUB: not implemented"
+	return nil
 }
 
-func (dht *IpfsDHT) rtPeerLoop() {
-	dht.wg.Add(1)
-	go func() {
-		defer dht.wg.Done()
+func (dht *IpfsDHT) rtPeerLoop() { _ = "STUB: not implemented"; return }
 
-		var bootstrapCount uint
-		var isBootsrapping bool
-		var timerCh <-chan time.Time
+// queryPeer set to true as we only try to add queried peers to the RT
 
-		for {
-			select {
-			case <-timerCh:
-				dht.routingTable.MarkAllPeersIrreplaceable()
-			case p := <-dht.addPeerToRTChan:
-				if dht.routingTable.Size() == 0 {
-					isBootsrapping = true
-					bootstrapCount = 0
-					timerCh = nil
-				}
-				// queryPeer set to true as we only try to add queried peers to the RT
-				newlyAdded, err := dht.routingTable.TryAddPeer(p, true, isBootsrapping)
-				if err != nil {
-					// peer not added.
-					continue
-				}
-				if newlyAdded {
-					// peer was added to the RT, it can now be fixed if needed.
-					dht.fixRTIfNeeded()
-				} else {
-					// the peer is already in our RT, but we just successfully queried it and so let's give it a
-					// bump on the query time so we don't ping it too soon for a liveliness check.
-					dht.routingTable.UpdateLastSuccessfulOutboundQueryAt(p, time.Now())
-				}
-			case <-dht.refreshFinishedCh:
-				bootstrapCount = bootstrapCount + 1
-				if bootstrapCount == 2 {
-					timerCh = time.NewTimer(dht.rtFreezeTimeout).C
-				}
+// peer not added.
 
-				old := isBootsrapping
-				isBootsrapping = false
-				if old {
-					dht.rtRefreshManager.RefreshNoWait()
-				}
+// peer was added to the RT, it can now be fixed if needed.
 
-			case <-dht.ctx.Done():
-				return
-			}
-		}
-	}()
-}
+// the peer is already in our RT, but we just successfully queried it and so let's give it a
+// bump on the query time so we don't ping it too soon for a liveliness check.
 
 // peerFound verifies whether the found peer advertises DHT protocols
 // and probe it to make sure it answers DHT queries as expected. If
 // it fails to answer, it isn't added to the routingTable.
 func (dht *IpfsDHT) peerFound(p peer.ID) {
+	_ = "STUB: not implemented"
 	// if the peer is already in the routing table or the appropriate bucket is
 	// already full, don't try to add the new peer.ID
-	if !dht.routingTable.UsefulNewPeer(p) {
-		return
-	}
-
-	// verify whether the remote peer advertises the right dht protocol
-	b, err := dht.validRTPeer(p)
-	if err != nil {
-		logger.Errorw("failed to validate if peer is a DHT peer", "peer", p, "error", err)
-	} else if b {
-
-		// check if the maximal number of concurrent lookup checks is reached
-		dht.lookupChecksLk.Lock()
-		if dht.lookupCheckCapacity == 0 {
-			dht.lookupChecksLk.Unlock()
-			// drop the new peer.ID if the maximal number of concurrent lookup
-			// checks is reached
-			return
-		}
-		dht.lookupCheckCapacity--
-		dht.lookupChecksLk.Unlock()
-
-		go func() {
-			livelinessCtx, cancel := context.WithTimeout(dht.ctx, dht.lookupCheckTimeout)
-			defer cancel()
-
-			// performing a FIND_NODE query
-			err := dht.lookupCheck(livelinessCtx, p)
-
-			dht.lookupChecksLk.Lock()
-			dht.lookupCheckCapacity++
-			dht.lookupChecksLk.Unlock()
-
-			if err != nil {
-				logger.Debugw("connected peer not answering DHT request as expected", "peer", p, "error", err)
-				return
-			}
-
-			// if the FIND_NODE succeeded, the peer is considered as valid
-			dht.validPeerFound(p)
-		}()
-	}
+	return
 }
+
+// verify whether the remote peer advertises the right dht protocol
+
+// check if the maximal number of concurrent lookup checks is reached
+
+// drop the new peer.ID if the maximal number of concurrent lookup
+// checks is reached
+
+// performing a FIND_NODE query
+
+// if the FIND_NODE succeeded, the peer is considered as valid
 
 // validPeerFound signals the routingTable that we've found a peer that
 // supports the DHT protocol, and just answered correctly to a DHT FindPeers
-func (dht *IpfsDHT) validPeerFound(p peer.ID) {
-	if c := baseLogger.Check(zap.DebugLevel, "peer found"); c != nil {
-		c.Write(zap.String("peer", p.String()))
-	}
-
-	select {
-	case dht.addPeerToRTChan <- p:
-	case <-dht.ctx.Done():
-		return
-	}
-}
+func (dht *IpfsDHT) validPeerFound(p peer.ID) { _ = "STUB: not implemented"; return }
 
 // peerStoppedDHT signals the routing table that a peer is unable to respond to DHT queries anymore.
-func (dht *IpfsDHT) peerStoppedDHT(p peer.ID) {
-	logger.Debugw("peer stopped dht", "peer", p)
-	// A peer that does not support the DHT protocol is dead for us.
-	// There's no point in talking to anymore till it starts supporting the DHT protocol again.
-	dht.routingTable.RemovePeer(p)
-}
+func (dht *IpfsDHT) peerStoppedDHT(p peer.ID) { _ = "STUB: not implemented"; return }
 
-func (dht *IpfsDHT) fixRTIfNeeded() {
-	select {
-	case dht.fixLowPeersChan <- struct{}{}:
-	default:
-	}
-}
+// A peer that does not support the DHT protocol is dead for us.
+// There's no point in talking to anymore till it starts supporting the DHT protocol again.
+
+func (dht *IpfsDHT) fixRTIfNeeded() { _ = "STUB: not implemented"; return }
 
 // FindLocal looks for a peer with a given ID connected to this dht and returns the peer and the table it was found in.
 func (dht *IpfsDHT) FindLocal(ctx context.Context, id peer.ID) peer.AddrInfo {
-	_, span := internal.StartSpan(ctx, "IpfsDHT.FindLocal", trace.WithAttributes(attribute.Stringer("PeerID", id)))
-	defer span.End()
-
-	if hasValidConnectedness(dht.host, id) {
-		return dht.peerstore.PeerInfo(id)
-	}
-	return peer.AddrInfo{}
+	_ = "STUB: not implemented"
+	return *new(peer.AddrInfo)
 }
 
 // closestPeersToQuery returns the closest peers to the target key from the
@@ -753,197 +378,99 @@ func (dht *IpfsDHT) FindLocal(ctx context.Context, id peer.ID) peer.AddrInfo {
 // requester in FIND_NODE responses (except for FIND_PEER when the target is
 // self or the requester, which is handled separately in handleFindPeer).
 func (dht *IpfsDHT) closestPeersToQuery(pmes *pb.Message, from peer.ID, count int) []peer.ID {
+	_ = "STUB: not implemented"
 	// Get count+1 closest peers to target key, so that we can filter out 'from'
 	// (and potentially 'self' if it somehow appears) and still return 'count' peers.
-	closestPeers := dht.routingTable.NearestPeers(kb.ConvertKey(string(pmes.GetKey())), count+1)
-
-	if len(closestPeers) == 0 {
-		logger.Infow("no closer peers to send", from)
-		return nil
-	}
-
-	filtered := make([]peer.ID, 0, min(len(closestPeers), count))
-	for _, p := range closestPeers {
-		// Per spec: don't include self in responses. This should never happen since
-		// self should not be in the routing table, but check defensively.
-		if p == dht.self {
-			logger.Debugw("self found in routing table, skipping", "key", string(pmes.GetKey()))
-			continue
-		}
-		// Per spec: don't include requester in responses (exception handled in handleFindPeer).
-		if p == from {
-			continue
-		}
-		filtered = append(filtered, p)
-		if len(filtered) >= count {
-			break
-		}
-	}
-	return filtered
+	return nil
 }
 
-func (dht *IpfsDHT) setMode(m mode) error {
-	dht.modeLk.Lock()
-	defer dht.modeLk.Unlock()
+// Per spec: don't include self in responses. This should never happen since
+// self should not be in the routing table, but check defensively.
 
-	if m == dht.mode {
-		return nil
-	}
+// Per spec: don't include requester in responses (exception handled in handleFindPeer).
 
-	switch m {
-	case modeServer:
-		return dht.moveToServerMode()
-	case modeClient:
-		return dht.moveToClientMode()
-	default:
-		return fmt.Errorf("unrecognized dht mode: %d", m)
-	}
-}
+func (dht *IpfsDHT) setMode(m mode) error { _ = "STUB: not implemented"; return nil }
 
 // moveToServerMode advertises (via libp2p identify updates) that we are able to respond to DHT queries and sets the appropriate stream handlers.
 // Note: We may support responding to queries with protocols aside from our primary ones in order to support
 // interoperability with older versions of the DHT protocol.
-func (dht *IpfsDHT) moveToServerMode() error {
-	dht.mode = modeServer
-	for _, p := range dht.serverProtocols {
-		dht.host.SetStreamHandler(p, dht.handleNewStream)
-	}
-	return nil
-}
+func (dht *IpfsDHT) moveToServerMode() error { _ = "STUB: not implemented"; return nil }
 
 // moveToClientMode stops advertising (and rescinds advertisements via libp2p identify updates) that we are able to
 // respond to DHT queries and removes the appropriate stream handlers. We also kill all inbound streams that were
 // utilizing the handled protocols.
 // Note: We may support responding to queries with protocols aside from our primary ones in order to support
 // interoperability with older versions of the DHT protocol.
-func (dht *IpfsDHT) moveToClientMode() error {
-	dht.mode = modeClient
-	for _, p := range dht.serverProtocols {
-		dht.host.RemoveStreamHandler(p)
-	}
+func (dht *IpfsDHT) moveToClientMode() error { _ = "STUB: not implemented"; return nil }
 
-	pset := make(map[protocol.ID]bool)
-	for _, p := range dht.serverProtocols {
-		pset[p] = true
-	}
-
-	for _, c := range dht.host.Network().Conns() {
-		for _, s := range c.GetStreams() {
-			if pset[s.Protocol()] {
-				if s.Stat().Direction == network.DirInbound {
-					_ = s.Reset()
-				}
-			}
-		}
-	}
-	return nil
-}
-
-func (dht *IpfsDHT) getMode() mode {
-	dht.modeLk.Lock()
-	defer dht.modeLk.Unlock()
-	return dht.mode
-}
+func (dht *IpfsDHT) getMode() mode { _ = "STUB: not implemented"; return *new(mode) }
 
 // Context returns the DHT's context.
 func (dht *IpfsDHT) Context() context.Context {
-	return dht.ctx
+	_ = "STUB: not implemented"
+
+	// RoutingTable returns the DHT's routingTable.
+	return *new(context.Context)
 }
 
-// RoutingTable returns the DHT's routingTable.
-func (dht *IpfsDHT) RoutingTable() *kb.RoutingTable {
-	return dht.routingTable
-}
+func (dht *IpfsDHT) RoutingTable() *kb.RoutingTable { _ = "STUB: not implemented"; return nil }
 
 // BucketSize returns the size of the DHT's routing table buckets.
-func (dht *IpfsDHT) BucketSize() int {
-	return dht.bucketSize
-}
+func (dht *IpfsDHT) BucketSize() int { _ = "STUB: not implemented"; return 0 }
 
 // Close calls Process Close.
-func (dht *IpfsDHT) Close() error {
-	dht.cancel()
-	dht.wg.Wait()
+func (dht *IpfsDHT) Close() error { _ = "STUB: not implemented"; return nil }
 
-	errc := make(chan error)
-	closes := [...]func() error{
-		dht.rtRefreshManager.Close,
-		dht.providerStore.Close,
-	}
-	for _, c := range closes {
-		go func(c func() error) {
-			errc <- c()
-		}(c)
-	}
-
-	var errs []error
-	for range len(closes) {
-		err := <-errc
-		if err != nil {
-			errs = append(errs, err)
-		}
-	}
-
-	return errors.Join(errs...)
-}
-
-func mkDsKey(s string) ds.Key {
-	return ds.NewKey(base32.RawStdEncoding.EncodeToString([]byte(s)))
-}
+func mkDsKey(s string) ds.Key { _ = "STUB: not implemented"; return *new(ds.Key) }
 
 // PeerID returns the DHT node's Peer ID.
 func (dht *IpfsDHT) PeerID() peer.ID {
-	return dht.self
+	_ = "STUB: not implemented"
+
+	// PeerKey returns a DHT key, converted from the DHT node's Peer ID.
+	return *new(peer.ID)
 }
 
-// PeerKey returns a DHT key, converted from the DHT node's Peer ID.
-func (dht *IpfsDHT) PeerKey() []byte {
-	return kb.ConvertPeerID(dht.self)
-}
+func (dht *IpfsDHT) PeerKey() []byte { _ = "STUB: not implemented"; return nil }
 
 // Host returns the libp2p host this DHT is operating with.
 func (dht *IpfsDHT) Host() host.Host {
-	return dht.host
+	_ = "STUB: not implemented"
+
+	// MessageSender returns the DHT's message sender.
+	return *new(host.Host)
 }
 
-// MessageSender returns the DHT's message sender.
 func (dht *IpfsDHT) MessageSender() pb.MessageSender {
-	return dht.msgSender
+	_ = "STUB: not implemented"
+	return *
+
+	// Ping sends a ping message to the passed peer and waits for a response.
+	new(pb.MessageSender)
 }
 
-// Ping sends a ping message to the passed peer and waits for a response.
 func (dht *IpfsDHT) Ping(ctx context.Context, p peer.ID) error {
-	ctx, span := internal.StartSpan(ctx, "IpfsDHT.Ping", trace.WithAttributes(attribute.Stringer("PeerID", p)))
-	defer span.End()
-	return dht.protoMessenger.Ping(ctx, p)
+	_ = "STUB: not implemented"
+	return nil
 }
 
 // NetworkSize returns the most recent estimation of the DHT network size.
 // EXPERIMENTAL: We do not provide any guarantees that this method will
 // continue to exist in the codebase. Use it at your own risk.
-func (dht *IpfsDHT) NetworkSize() (int32, error) {
-	return dht.nsEstimator.NetworkSize()
-}
+func (dht *IpfsDHT) NetworkSize() (int32, error) { _ = "STUB: not implemented"; return 0, nil }
 
 // newContextWithLocalTags returns a new context.Context with the InstanceID and
 // PeerID keys populated. It will also take any extra attributes that need adding to
 // the context as attribute.KeyValue.
 func (dht *IpfsDHT) newContextWithLocalTags(ctx context.Context, extraAttrs ...attribute.KeyValue) context.Context {
-	allAttrs := make([]attribute.KeyValue, 0, len(extraAttrs)+2)
-	copy(allAttrs, extraAttrs)
-
-	allAttrs = append(allAttrs, attribute.Key(metrics.KeyPeerID).String(dht.self.String()))
-	allAttrs = append(allAttrs, attribute.Key(metrics.KeyInstanceID).String(fmt.Sprintf("%p", dht)))
-
-	return metrics.ContextWithAttributes(ctx, allAttrs...)
+	_ = "STUB: not implemented"
+	return *new(context.Context)
 }
 
 func (dht *IpfsDHT) maybeAddAddrs(p peer.ID, addrs []ma.Multiaddr, ttl time.Duration) {
+	_ = "STUB: not implemented"
 	// Don't add addresses for self or our connected peers. We have better ones.
-	if p == dht.self || hasValidConnectedness(dht.host, p) {
-		return
-	}
-	dht.peerstore.AddAddrs(p, dht.filterAddrs(addrs), ttl)
+	return
 }
 
 // FilteredAddrs returns the set of addresses that this DHT instance
@@ -952,13 +479,9 @@ func (dht *IpfsDHT) maybeAddAddrs(p peer.ID, addrs []ma.Multiaddr, ttl time.Dura
 // For example:
 //   - In a public DHT, local and loopback addresses are filtered out.
 //   - In a LAN DHT, only loopback addresses are filtered out.
-func (dht *IpfsDHT) FilteredAddrs() []ma.Multiaddr {
-	return dht.filterAddrs(dht.host.Addrs())
-}
+func (dht *IpfsDHT) FilteredAddrs() []ma.Multiaddr { _ = "STUB: not implemented"; return nil }
 
 func (dht *IpfsDHT) filterAddrs(addrs []ma.Multiaddr) []ma.Multiaddr {
-	if f := dht.addrFilter; f != nil {
-		return f(addrs)
-	}
-	return addrs
+	_ = "STUB: not implemented"
+	return nil
 }

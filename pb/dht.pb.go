@@ -7,7 +7,6 @@
 package dht_pb
 
 import (
-	reflect "reflect"
 	sync "sync"
 
 	pb "github.com/libp2p/go-libp2p-record/pb"
@@ -53,31 +52,29 @@ var (
 	}
 )
 
-func (x Message_MessageType) Enum() *Message_MessageType {
-	p := new(Message_MessageType)
-	*p = x
-	return p
-}
+func (x Message_MessageType) Enum() *Message_MessageType { _ = "STUB: not implemented"; return nil }
 
-func (x Message_MessageType) String() string {
-	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
-}
+func (x Message_MessageType) String() string { _ = "STUB: not implemented"; return "" }
 
 func (Message_MessageType) Descriptor() protoreflect.EnumDescriptor {
-	return file_github_com_libp2p_go_libp2p_kad_dht_pb_dht_proto_enumTypes[0].Descriptor()
+	_ = "STUB: not implemented"
+	return *new(protoreflect.EnumDescriptor)
 }
 
 func (Message_MessageType) Type() protoreflect.EnumType {
-	return &file_github_com_libp2p_go_libp2p_kad_dht_pb_dht_proto_enumTypes[0]
+	_ = "STUB: not implemented"
+	return *new(protoreflect.EnumType)
 }
 
 func (x Message_MessageType) Number() protoreflect.EnumNumber {
-	return protoreflect.EnumNumber(x)
+	_ = "STUB: not implemented"
+	return *new(protoreflect.EnumNumber)
 }
 
 // Deprecated: Use Message_MessageType.Descriptor instead.
 func (Message_MessageType) EnumDescriptor() ([]byte, []int) {
-	return file_github_com_libp2p_go_libp2p_kad_dht_pb_dht_proto_rawDescGZIP(), []int{0, 0}
+	_ = "STUB: not implemented"
+	return nil, nil
 }
 
 type Message_ConnectionType int32
@@ -113,30 +110,31 @@ var (
 )
 
 func (x Message_ConnectionType) Enum() *Message_ConnectionType {
-	p := new(Message_ConnectionType)
-	*p = x
-	return p
+	_ = "STUB: not implemented"
+	return nil
 }
 
-func (x Message_ConnectionType) String() string {
-	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
-}
+func (x Message_ConnectionType) String() string { _ = "STUB: not implemented"; return "" }
 
 func (Message_ConnectionType) Descriptor() protoreflect.EnumDescriptor {
-	return file_github_com_libp2p_go_libp2p_kad_dht_pb_dht_proto_enumTypes[1].Descriptor()
+	_ = "STUB: not implemented"
+	return *new(protoreflect.EnumDescriptor)
 }
 
 func (Message_ConnectionType) Type() protoreflect.EnumType {
-	return &file_github_com_libp2p_go_libp2p_kad_dht_pb_dht_proto_enumTypes[1]
+	_ = "STUB: not implemented"
+	return *new(protoreflect.EnumType)
 }
 
 func (x Message_ConnectionType) Number() protoreflect.EnumNumber {
-	return protoreflect.EnumNumber(x)
+	_ = "STUB: not implemented"
+	return *new(protoreflect.EnumNumber)
 }
 
 // Deprecated: Use Message_ConnectionType.Descriptor instead.
 func (Message_ConnectionType) EnumDescriptor() ([]byte, []int) {
-	return file_github_com_libp2p_go_libp2p_kad_dht_pb_dht_proto_rawDescGZIP(), []int{0, 1}
+	_ = "STUB: not implemented"
+	return nil, nil
 }
 
 type Message struct {
@@ -162,77 +160,34 @@ type Message struct {
 	sizeCache     protoimpl.SizeCache
 }
 
-func (x *Message) Reset() {
-	*x = Message{}
-	mi := &file_github_com_libp2p_go_libp2p_kad_dht_pb_dht_proto_msgTypes[0]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
+func (x *Message) Reset() { _ = "STUB: not implemented"; return }
 
-func (x *Message) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
+func (x *Message) String() string { _ = "STUB: not implemented"; return "" }
 
-func (*Message) ProtoMessage() {}
+func (*Message) ProtoMessage() { _ = "STUB: not implemented"; return }
 
 func (x *Message) ProtoReflect() protoreflect.Message {
-	mi := &file_github_com_libp2p_go_libp2p_kad_dht_pb_dht_proto_msgTypes[0]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
+	_ = "STUB: not implemented"
+	return *new(protoreflect.Message)
 }
 
 // Deprecated: Use Message.ProtoReflect.Descriptor instead.
-func (*Message) Descriptor() ([]byte, []int) {
-	return file_github_com_libp2p_go_libp2p_kad_dht_pb_dht_proto_rawDescGZIP(), []int{0}
-}
+func (*Message) Descriptor() ([]byte, []int) { _ = "STUB: not implemented"; return nil, nil }
 
 func (x *Message) GetType() Message_MessageType {
-	if x != nil {
-		return x.Type
-	}
-	return Message_PUT_VALUE
+	_ = "STUB: not implemented"
+	return *new(Message_MessageType)
 }
 
-func (x *Message) GetClusterLevelRaw() int32 {
-	if x != nil {
-		return x.ClusterLevelRaw
-	}
-	return 0
-}
+func (x *Message) GetClusterLevelRaw() int32 { _ = "STUB: not implemented"; return 0 }
 
-func (x *Message) GetKey() []byte {
-	if x != nil {
-		return x.Key
-	}
-	return nil
-}
+func (x *Message) GetKey() []byte { _ = "STUB: not implemented"; return nil }
 
-func (x *Message) GetRecord() *pb.Record {
-	if x != nil {
-		return x.Record
-	}
-	return nil
-}
+func (x *Message) GetRecord() *pb.Record { _ = "STUB: not implemented"; return nil }
 
-func (x *Message) GetCloserPeers() []*Message_Peer {
-	if x != nil {
-		return x.CloserPeers
-	}
-	return nil
-}
+func (x *Message) GetCloserPeers() []*Message_Peer { _ = "STUB: not implemented"; return nil }
 
-func (x *Message) GetProviderPeers() []*Message_Peer {
-	if x != nil {
-		return x.ProviderPeers
-	}
-	return nil
-}
+func (x *Message) GetProviderPeers() []*Message_Peer { _ = "STUB: not implemented"; return nil }
 
 type Message_Peer struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
@@ -246,55 +201,27 @@ type Message_Peer struct {
 	sizeCache     protoimpl.SizeCache
 }
 
-func (x *Message_Peer) Reset() {
-	*x = Message_Peer{}
-	mi := &file_github_com_libp2p_go_libp2p_kad_dht_pb_dht_proto_msgTypes[1]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
+func (x *Message_Peer) Reset() { _ = "STUB: not implemented"; return }
 
-func (x *Message_Peer) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
+func (x *Message_Peer) String() string { _ = "STUB: not implemented"; return "" }
 
-func (*Message_Peer) ProtoMessage() {}
+func (*Message_Peer) ProtoMessage() { _ = "STUB: not implemented"; return }
 
 func (x *Message_Peer) ProtoReflect() protoreflect.Message {
-	mi := &file_github_com_libp2p_go_libp2p_kad_dht_pb_dht_proto_msgTypes[1]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
+	_ = "STUB: not implemented"
+	return *new(protoreflect.Message)
 }
 
 // Deprecated: Use Message_Peer.ProtoReflect.Descriptor instead.
-func (*Message_Peer) Descriptor() ([]byte, []int) {
-	return file_github_com_libp2p_go_libp2p_kad_dht_pb_dht_proto_rawDescGZIP(), []int{0, 0}
-}
+func (*Message_Peer) Descriptor() ([]byte, []int) { _ = "STUB: not implemented"; return nil, nil }
 
-func (x *Message_Peer) GetId() []byte {
-	if x != nil {
-		return x.Id
-	}
-	return nil
-}
+func (x *Message_Peer) GetId() []byte { _ = "STUB: not implemented"; return nil }
 
-func (x *Message_Peer) GetAddrs() [][]byte {
-	if x != nil {
-		return x.Addrs
-	}
-	return nil
-}
+func (x *Message_Peer) GetAddrs() [][]byte { _ = "STUB: not implemented"; return nil }
 
 func (x *Message_Peer) GetConnection() Message_ConnectionType {
-	if x != nil {
-		return x.Connection
-	}
-	return Message_NOT_CONNECTED
+	_ = "STUB: not implemented"
+	return *new(Message_ConnectionType)
 }
 
 var File_github_com_libp2p_go_libp2p_kad_dht_pb_dht_proto protoreflect.FileDescriptor
@@ -356,10 +283,8 @@ var (
 )
 
 func file_github_com_libp2p_go_libp2p_kad_dht_pb_dht_proto_rawDescGZIP() []byte {
-	file_github_com_libp2p_go_libp2p_kad_dht_pb_dht_proto_rawDescOnce.Do(func() {
-		file_github_com_libp2p_go_libp2p_kad_dht_pb_dht_proto_rawDescData = protoimpl.X.CompressGZIP(file_github_com_libp2p_go_libp2p_kad_dht_pb_dht_proto_rawDescData)
-	})
-	return file_github_com_libp2p_go_libp2p_kad_dht_pb_dht_proto_rawDescData
+	_ = "STUB: not implemented"
+	return nil
 }
 
 var file_github_com_libp2p_go_libp2p_kad_dht_pb_dht_proto_enumTypes = make([]protoimpl.EnumInfo, 2)
@@ -386,26 +311,6 @@ var file_github_com_libp2p_go_libp2p_kad_dht_pb_dht_proto_depIdxs = []int32{
 
 func init() { file_github_com_libp2p_go_libp2p_kad_dht_pb_dht_proto_init() }
 func file_github_com_libp2p_go_libp2p_kad_dht_pb_dht_proto_init() {
-	if File_github_com_libp2p_go_libp2p_kad_dht_pb_dht_proto != nil {
-		return
-	}
-	type x struct{}
-	out := protoimpl.TypeBuilder{
-		File: protoimpl.DescBuilder{
-			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
-			RawDescriptor: file_github_com_libp2p_go_libp2p_kad_dht_pb_dht_proto_rawDesc,
-			NumEnums:      2,
-			NumMessages:   2,
-			NumExtensions: 0,
-			NumServices:   0,
-		},
-		GoTypes:           file_github_com_libp2p_go_libp2p_kad_dht_pb_dht_proto_goTypes,
-		DependencyIndexes: file_github_com_libp2p_go_libp2p_kad_dht_pb_dht_proto_depIdxs,
-		EnumInfos:         file_github_com_libp2p_go_libp2p_kad_dht_pb_dht_proto_enumTypes,
-		MessageInfos:      file_github_com_libp2p_go_libp2p_kad_dht_pb_dht_proto_msgTypes,
-	}.Build()
-	File_github_com_libp2p_go_libp2p_kad_dht_pb_dht_proto = out.File
-	file_github_com_libp2p_go_libp2p_kad_dht_pb_dht_proto_rawDesc = nil
-	file_github_com_libp2p_go_libp2p_kad_dht_pb_dht_proto_goTypes = nil
-	file_github_com_libp2p_go_libp2p_kad_dht_pb_dht_proto_depIdxs = nil
+	_ = "STUB: not implemented"
+	return
 }

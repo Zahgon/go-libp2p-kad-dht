@@ -2,7 +2,6 @@ package dht
 
 import (
 	"context"
-	"errors"
 	"testing"
 	"time"
 
@@ -42,38 +41,27 @@ const DefaultPrefix protocol.ID = amino.ProtocolPrefix
 type Option = dhtcfg.Option
 
 // ProviderStore sets the provider storage manager.
-func ProviderStore(ps records.ProviderStore) Option {
-	return func(c *dhtcfg.Config) error {
-		c.ProviderStore = ps
-		return nil
-	}
-}
+func ProviderStore(ps records.ProviderStore) Option { _ = "STUB: not implemented"; return *new(Option) }
 
 // ProviderManagerOptions specifies the options passed to the the
 // provider manager storing provide records.
 func ProviderManagerOpts(opts ...records.Option) Option {
-	return func(pm *dhtcfg.Config) error {
-		pm.ProviderManagerOpts = opts
-		return nil
-	}
+	_ = "STUB: not implemented"
+	return *new(Option)
 }
 
 // RoutingTableLatencyTolerance sets the maximum acceptable latency for peers
 // in the routing table's cluster.
 func RoutingTableLatencyTolerance(latency time.Duration) Option {
-	return func(c *dhtcfg.Config) error {
-		c.RoutingTable.LatencyTolerance = latency
-		return nil
-	}
+	_ = "STUB: not implemented"
+	return *new(Option)
 }
 
 // RoutingTableRefreshQueryTimeout sets the timeout for routing table refresh
 // queries.
 func RoutingTableRefreshQueryTimeout(timeout time.Duration) Option {
-	return func(c *dhtcfg.Config) error {
-		c.RoutingTable.RefreshQueryTimeout = timeout
-		return nil
-	}
+	_ = "STUB: not implemented"
+	return *new(Option)
 }
 
 // RoutingTableRefreshPeriod sets the period for refreshing buckets in the
@@ -83,31 +71,19 @@ func RoutingTableRefreshQueryTimeout(timeout time.Duration) Option {
 //  1. Then searching for a random key in each bucket that hasn't been queried in
 //     the last refresh period.
 func RoutingTableRefreshPeriod(period time.Duration) Option {
-	return func(c *dhtcfg.Config) error {
-		c.RoutingTable.RefreshInterval = period
-		return nil
-	}
+	_ = "STUB: not implemented"
+	return *new(Option)
 }
 
 // Datastore configures the DHT to use the specified datastore.
 //
 // Defaults to an in-memory (temporary) map.
-func Datastore(ds ds.Batching) Option {
-	return func(c *dhtcfg.Config) error {
-		c.Datastore = ds
-		return nil
-	}
-}
+func Datastore(ds ds.Batching) Option { _ = "STUB: not implemented"; return *new(Option) }
 
 // Mode configures which mode the DHT operates in (Client, Server, Auto).
 //
 // Defaults to ModeAuto.
-func Mode(m ModeOpt) Option {
-	return func(c *dhtcfg.Config) error {
-		c.Mode = m
-		return nil
-	}
-}
+func Mode(m ModeOpt) Option { _ = "STUB: not implemented"; return *new(Option) }
 
 // Validator configures the DHT to use the specified validator.
 //
@@ -115,13 +91,7 @@ func Mode(m ModeOpt) Option {
 // namespace) and IPNS records (under the "ipns" namespace). Setting the validator
 // implies that the user wants to control the validators and therefore the default
 // public key and IPNS validators will not be added.
-func Validator(v record.Validator) Option {
-	return func(c *dhtcfg.Config) error {
-		c.Validator = v
-		c.ValidatorChanged = true
-		return nil
-	}
-}
+func Validator(v record.Validator) Option { _ = "STUB: not implemented"; return *new(Option) }
 
 // NamespacedValidator adds a validator namespaced under `ns`. This option fails
 // if the DHT is not using a `record.NamespacedValidator` as its validator (it
@@ -135,87 +105,46 @@ func Validator(v record.Validator) Option {
 // myValidator)`, all records with keys starting with `/ipns/` will be validated
 // with `myValidator`.
 func NamespacedValidator(ns string, v record.Validator) Option {
-	return func(c *dhtcfg.Config) error {
-		nsval, ok := c.Validator.(record.NamespacedValidator)
-		if !ok {
-			return errors.New("can only add namespaced validators to a NamespacedValidator")
-		}
-		nsval[ns] = v
-		return nil
-	}
+	_ = "STUB: not implemented"
+	return *new(Option)
 }
 
 // ProtocolPrefix sets an application specific prefix to be attached to all DHT protocols. For example,
 // /myapp/kad/1.0.0 instead of /ipfs/kad/1.0.0. Prefix should be of the form /myapp.
 //
 // Defaults to amino.ProtocolPrefix
-func ProtocolPrefix(prefix protocol.ID) Option {
-	return func(c *dhtcfg.Config) error {
-		c.ProtocolPrefix = prefix
-		return nil
-	}
-}
+func ProtocolPrefix(prefix protocol.ID) Option { _ = "STUB: not implemented"; return *new(Option) }
 
 // ProtocolExtension adds an application specific protocol to the DHT protocol. For example,
 // /ipfs/lan/kad/1.0.0 instead of /ipfs/kad/1.0.0. extension should be of the form /lan.
-func ProtocolExtension(ext protocol.ID) Option {
-	return func(c *dhtcfg.Config) error {
-		c.ProtocolPrefix += ext
-		return nil
-	}
-}
+func ProtocolExtension(ext protocol.ID) Option { _ = "STUB: not implemented"; return *new(Option) }
 
 // V1ProtocolOverride overrides the protocolID used for /kad/1.0.0 with another. This is an
 // advanced feature, and should only be used to handle legacy networks that have not been
 // using protocolIDs of the form /app/kad/1.0.0.
 //
 // This option will override and ignore the ProtocolPrefix and ProtocolExtension options
-func V1ProtocolOverride(proto protocol.ID) Option {
-	return func(c *dhtcfg.Config) error {
-		c.V1ProtocolOverride = proto
-		return nil
-	}
-}
+func V1ProtocolOverride(proto protocol.ID) Option { _ = "STUB: not implemented"; return *new(Option) }
 
 // BucketSize configures the bucket size (k in the Kademlia paper) of the routing table.
 //
 // The default value is amino.DefaultBucketSize
-func BucketSize(bucketSize int) Option {
-	return func(c *dhtcfg.Config) error {
-		c.BucketSize = bucketSize
-		return nil
-	}
-}
+func BucketSize(bucketSize int) Option { _ = "STUB: not implemented"; return *new(Option) }
 
 // Concurrency configures the number of concurrent requests (alpha in the Kademlia paper) for a given query path.
 //
 // The default value is amino.DefaultConcurrency
-func Concurrency(alpha int) Option {
-	return func(c *dhtcfg.Config) error {
-		c.Concurrency = alpha
-		return nil
-	}
-}
+func Concurrency(alpha int) Option { _ = "STUB: not implemented"; return *new(Option) }
 
 // Resiliency configures the number of peers closest to a target that must have responded in order for a given query
 // path to complete.
 //
 // The default value is amino.DefaultResiliency
-func Resiliency(beta int) Option {
-	return func(c *dhtcfg.Config) error {
-		c.Resiliency = beta
-		return nil
-	}
-}
+func Resiliency(beta int) Option { _ = "STUB: not implemented"; return *new(Option) }
 
 // LookupCheckConcurrency configures maximal number of go routines that can be used to
 // perform a lookup check operation, before adding a new node to the routing table.
-func LookupCheckConcurrency(n int) Option {
-	return func(c *dhtcfg.Config) error {
-		c.LookupCheckConcurrency = n
-		return nil
-	}
-}
+func LookupCheckConcurrency(n int) Option { _ = "STUB: not implemented"; return *new(Option) }
 
 // MaxRecordAge specifies the maximum time that any node will hold onto a record ("PutValue record")
 // from the time its received. This does not apply to any other forms of validity that
@@ -223,22 +152,12 @@ func LookupCheckConcurrency(n int) Option {
 // For example, a record may contain an ipns entry with an EOL saying its valid
 // until the year 2020 (a great time in the future). For that record to stick around
 // it must be rebroadcasted more frequently than once every 'MaxRecordAge'
-func MaxRecordAge(maxAge time.Duration) Option {
-	return func(c *dhtcfg.Config) error {
-		c.MaxRecordAge = maxAge
-		return nil
-	}
-}
+func MaxRecordAge(maxAge time.Duration) Option { _ = "STUB: not implemented"; return *new(Option) }
 
 // DisableAutoRefresh completely disables 'auto-refresh' on the DHT routing
 // table. This means that we will neither refresh the routing table periodically
 // nor when the routing table size goes below the minimum threshold.
-func DisableAutoRefresh() Option {
-	return func(c *dhtcfg.Config) error {
-		c.RoutingTable.AutoRefresh = false
-		return nil
-	}
-}
+func DisableAutoRefresh() Option { _ = "STUB: not implemented"; return *new(Option) }
 
 // DisableProviders disables storing and retrieving provider records.
 //
@@ -246,12 +165,7 @@ func DisableAutoRefresh() Option {
 //
 // WARNING: do not change this unless you're using a forked DHT (i.e., a private
 // network and/or distinct DHT protocols with the `Protocols` option).
-func DisableProviders() Option {
-	return func(c *dhtcfg.Config) error {
-		c.EnableProviders = false
-		return nil
-	}
-}
+func DisableProviders() Option { _ = "STUB: not implemented"; return *new(Option) }
 
 // DisableValues disables storing and retrieving value records (including
 // public keys).
@@ -260,77 +174,50 @@ func DisableProviders() Option {
 //
 // WARNING: do not change this unless you're using a forked DHT (i.e., a private
 // network and/or distinct DHT protocols with the `Protocols` option).
-func DisableValues() Option {
-	return func(c *dhtcfg.Config) error {
-		c.EnableValues = false
-		return nil
-	}
-}
+func DisableValues() Option { _ = "STUB: not implemented"; return *new(Option) }
 
 // QueryFilter sets a function that approves which peers may be dialed in a query
-func QueryFilter(filter QueryFilterFunc) Option {
-	return func(c *dhtcfg.Config) error {
-		c.QueryPeerFilter = filter
-		return nil
-	}
-}
+func QueryFilter(filter QueryFilterFunc) Option { _ = "STUB: not implemented"; return *new(Option) }
 
 // RoutingTableFilter sets a function that approves which peers may be added to the routing table. The host should
 // already have at least one connection to the peer under consideration.
 func RoutingTableFilter(filter RouteTableFilterFunc) Option {
-	return func(c *dhtcfg.Config) error {
-		c.RoutingTable.PeerFilter = filter
-		return nil
-	}
+	_ = "STUB: not implemented"
+	return *new(Option)
 }
 
 // BootstrapPeers configures the bootstrapping nodes that we will connect to to seed
 // and refresh our Routing Table if it becomes empty.
 func BootstrapPeers(bootstrappers ...peer.AddrInfo) Option {
-	return func(c *dhtcfg.Config) error {
-		c.BootstrapPeers = func() []peer.AddrInfo {
-			return bootstrappers
-		}
-		return nil
-	}
+	_ = "STUB: not implemented"
+	return *new(Option)
 }
 
 // BootstrapPeersFunc configures the function that returns the bootstrapping nodes that we will
 // connect to to seed and refresh our Routing Table if it becomes empty.
 func BootstrapPeersFunc(getBootstrapPeers func() []peer.AddrInfo) Option {
-	return func(c *dhtcfg.Config) error {
-		c.BootstrapPeers = getBootstrapPeers
-		return nil
-	}
+	_ = "STUB: not implemented"
+	return *new(Option)
 }
 
 // RoutingTablePeerDiversityFilter configures the implementation of the `PeerIPGroupFilter` that will be used
 // to construct the diversity filter for the Routing Table.
 // Please see the docs for `peerdiversity.PeerIPGroupFilter` AND `peerdiversity.Filter` for more details.
 func RoutingTablePeerDiversityFilter(pg peerdiversity.PeerIPGroupFilter) Option {
-	return func(c *dhtcfg.Config) error {
-		c.RoutingTable.DiversityFilter = pg
-		return nil
-	}
+	_ = "STUB: not implemented"
+	return *new(Option)
 }
 
 // disableFixLowPeersRoutine disables the "fixLowPeers" routine in the DHT.
 // This is ONLY for tests.
-func disableFixLowPeersRoutine(t *testing.T) Option {
-	return func(c *dhtcfg.Config) error {
-		c.DisableFixLowPeers = true
-		return nil
-	}
-}
+func disableFixLowPeersRoutine(t *testing.T) Option { _ = "STUB: not implemented"; return *new(Option) }
 
 // forceAddressUpdateProcessing forces the DHT to handle changes to the hosts addresses.
 // This occurs even when AutoRefresh has been disabled.
 // This is ONLY for tests.
 func forceAddressUpdateProcessing(t *testing.T) Option {
-	return func(c *dhtcfg.Config) error {
-		c.TestAddressUpdateProcessing = true
-		return nil
-	}
+	_ = "STUB: not implemented"
+	return *new(Option)
 }
 
 // EnableOptimisticProvide enables an optimization that skips the last hops of the provide process.
@@ -342,42 +229,28 @@ func forceAddressUpdateProcessing(t *testing.T) Option {
 // option.
 //
 // EXPERIMENTAL: This is an experimental option and might be removed in the future. Use at your own risk.
-func EnableOptimisticProvide() Option {
-	return func(c *dhtcfg.Config) error {
-		c.EnableOptimisticProvide = true
-		return nil
-	}
-}
+func EnableOptimisticProvide() Option { _ = "STUB: not implemented"; return *new(Option) }
 
 // OptimisticProvideJobsPoolSize allows to configure the asynchronicity limit for in-flight ADD_PROVIDER RPCs.
 // It makes sense to set it to a multiple of optProvReturnRatio * BucketSize. Check the description of
 // EnableOptimisticProvide for more details.
 //
 // EXPERIMENTAL: This is an experimental option and might be removed in the future. Use at your own risk.
-func OptimisticProvideJobsPoolSize(size int) Option {
-	return func(c *dhtcfg.Config) error {
-		c.OptimisticProvideJobsPoolSize = size
-		return nil
-	}
-}
+func OptimisticProvideJobsPoolSize(size int) Option { _ = "STUB: not implemented"; return *new(Option) }
 
 // AddressFilter allows to configure the address filtering function.
 // This function is run before addresses are added to the peerstore.
 // It is most useful to avoid adding localhost / local addresses.
 func AddressFilter(f func([]ma.Multiaddr) []ma.Multiaddr) Option {
-	return func(c *dhtcfg.Config) error {
-		c.AddressFilter = f
-		return nil
-	}
+	_ = "STUB: not implemented"
+	return *new(Option)
 }
 
 // WithCustomMessageSender configures the pb.MessageSender of the IpfsDHT to use the
 // custom implementation of the pb.MessageSender
 func WithCustomMessageSender(messageSenderBuilder func(h host.Host, protos []protocol.ID) pb.MessageSenderWithDisconnect) Option {
-	return func(c *dhtcfg.Config) error {
-		c.MsgSenderBuilder = messageSenderBuilder
-		return nil
-	}
+	_ = "STUB: not implemented"
+	return *new(Option)
 }
 
 // OnRequestHook registers a callback function that will be invoked for every
@@ -385,8 +258,6 @@ func WithCustomMessageSender(messageSenderBuilder func(h host.Host, protos []pro
 // Note: Ensure that the callback executes efficiently, as it will block the
 // entire message handler.
 func OnRequestHook(f func(ctx context.Context, s network.Stream, req *pb.Message)) Option {
-	return func(c *dhtcfg.Config) error {
-		c.OnRequestHook = f
-		return nil
-	}
+	_ = "STUB: not implemented"
+	return *new(Option)
 }

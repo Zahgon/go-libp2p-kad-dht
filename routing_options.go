@@ -1,7 +1,6 @@
 package dht
 
 import (
-	internalConfig "github.com/libp2p/go-libp2p-kad-dht/internal/config"
 	"github.com/libp2p/go-libp2p/core/routing"
 )
 
@@ -10,12 +9,4 @@ import (
 // should complete instead of returning early.
 //
 // Default: 0
-func Quorum(n int) routing.Option {
-	return func(opts *routing.Options) error {
-		if opts.Other == nil {
-			opts.Other = make(map[any]any, 1)
-		}
-		opts.Other[internalConfig.QuorumOptionKey{}] = n
-		return nil
-	}
-}
+func Quorum(n int) routing.Option { _ = "STUB: not implemented"; return *new(routing.Option) }

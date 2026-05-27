@@ -1,7 +1,6 @@
 package crawler
 
 import (
-	"slices"
 	"time"
 
 	"github.com/libp2p/go-libp2p-kad-dht/amino"
@@ -33,42 +32,23 @@ var defaults = func(o *options) error {
 }
 
 // WithProtocols defines the ordered set of protocols the crawler will use to talk to other nodes
-func WithProtocols(protocols []protocol.ID) Option {
-	return func(o *options) error {
-		o.protocols = slices.Clone(protocols)
-		return nil
-	}
-}
+func WithProtocols(protocols []protocol.ID) Option { _ = "STUB: not implemented"; return *new(Option) }
 
 // WithParallelism defines the number of queries that can be issued in parallel
-func WithParallelism(parallelism int) Option {
-	return func(o *options) error {
-		o.parallelism = parallelism
-		return nil
-	}
-}
+func WithParallelism(parallelism int) Option { _ = "STUB: not implemented"; return *new(Option) }
 
 // WithMsgTimeout defines the amount of time a single DHT message is allowed to take before it's deemed failed
-func WithMsgTimeout(timeout time.Duration) Option {
-	return func(o *options) error {
-		o.perMsgTimeout = timeout
-		return nil
-	}
-}
+func WithMsgTimeout(timeout time.Duration) Option { _ = "STUB: not implemented"; return *new(Option) }
 
 // WithConnectTimeout defines the time for peer connection before timing out
 func WithConnectTimeout(timeout time.Duration) Option {
-	return func(o *options) error {
-		o.connectTimeout = timeout
-		return nil
-	}
+	_ = "STUB: not implemented"
+	return *new(Option)
 }
 
 // WithCustomMessageSender configures the pb.MessageSender of the IpfsDHT to use the
 // custom implementation of the pb.MessageSender
 func WithCustomMessageSender(messageSenderBuilder func(h host.Host, protos []protocol.ID) pb.MessageSenderWithDisconnect) Option {
-	return func(o *options) error {
-		o.msgSenderBuilder = messageSenderBuilder
-		return nil
-	}
+	_ = "STUB: not implemented"
+	return *new(Option)
 }

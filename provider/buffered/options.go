@@ -32,52 +32,18 @@ type config struct {
 type Option func(*config)
 
 // getOpts creates a config and applies Options to it.
-func getOpts(opts []Option) config {
-	cfg := config{
-		dsName:        DefaultDsName,
-		loggerName:    DefaultLoggerName,
-		batchSize:     DefaultBatchSize,
-		idleWriteTime: DefaultIdleWriteTime,
-	}
-
-	for _, opt := range opts {
-		opt(&cfg)
-	}
-	return cfg
-}
+func getOpts(opts []Option) config { _ = "STUB: not implemented"; return *new(config) }
 
 // WithDsName sets the datastore namespace for the buffered provider.
 // If name is empty, the option is ignored.
-func WithDsName(name string) Option {
-	return func(c *config) {
-		if len(name) > 0 {
-			c.dsName = name
-		}
-	}
-}
+func WithDsName(name string) Option { _ = "STUB: not implemented"; return *new(Option) }
 
 // WithLoggerName sets the go-log logger name for the buffered provider.
-func WithLoggerName(name string) Option {
-	return func(c *config) {
-		if len(name) > 0 {
-			c.loggerName = name
-		}
-	}
-}
+func WithLoggerName(name string) Option { _ = "STUB: not implemented"; return *new(Option) }
 
 // WithBatchSize sets the number of operations to process in a single batch.
 // If n is zero or negative, the option is ignored.
-func WithBatchSize(n int) Option {
-	return func(c *config) {
-		if n > 0 {
-			c.batchSize = n
-		}
-	}
-}
+func WithBatchSize(n int) Option { _ = "STUB: not implemented"; return *new(Option) }
 
 // WithIdleWriteTime sets the duration to wait before flushing pending operations.
-func WithIdleWriteTime(d time.Duration) Option {
-	return func(c *config) {
-		c.idleWriteTime = d
-	}
-}
+func WithIdleWriteTime(d time.Duration) Option { _ = "STUB: not implemented"; return *new(Option) }

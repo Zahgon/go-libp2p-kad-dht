@@ -7,10 +7,4 @@ type QuorumOptionKey struct{}
 const defaultQuorum = 0
 
 // GetQuorum defaults to 0 if no option is found
-func GetQuorum(opts *routing.Options) int {
-	responsesNeeded, ok := opts.Other[QuorumOptionKey{}].(int)
-	if !ok {
-		responsesNeeded = defaultQuorum
-	}
-	return responsesNeeded
-}
+func GetQuorum(opts *routing.Options) int { _ = "STUB: not implemented"; return 0 }

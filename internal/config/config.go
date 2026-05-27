@@ -2,11 +2,8 @@ package config
 
 import (
 	"context"
-	"errors"
-	"fmt"
 	"time"
 
-	"github.com/ipfs/boxo/ipns"
 	ds "github.com/ipfs/go-datastore"
 	dssync "github.com/ipfs/go-datastore/sync"
 	"github.com/libp2p/go-libp2p-kad-dht/amino"
@@ -77,37 +74,15 @@ type Config struct {
 	OptimisticProvideJobsPoolSize int
 }
 
-func EmptyQueryFilter(_ any, ai peer.AddrInfo) bool { return true }
-func EmptyRTFilter(_ any, p peer.ID) bool           { return true }
+func EmptyQueryFilter(_ any, ai peer.AddrInfo) bool { _ = "STUB: not implemented"; return false }
+func EmptyRTFilter(_ any, p peer.ID) bool           { _ = "STUB: not implemented"; return false }
 
 // Apply applies the given options to this Option
-func (c *Config) Apply(opts ...Option) error {
-	for i, opt := range opts {
-		if err := opt(c); err != nil {
-			return fmt.Errorf("dht option %d failed: %s", i, err)
-		}
-	}
-	return nil
-}
+func (c *Config) Apply(opts ...Option) error { _ = "STUB: not implemented"; return nil }
 
 // ApplyFallbacks sets default values that could not be applied during config creation since they are dependent
 // on other configuration parameters (e.g. optA is by default 2x optB) and/or on the Host
-func (c *Config) ApplyFallbacks(h host.Host) error {
-	if !c.ValidatorChanged {
-		nsval, ok := c.Validator.(record.NamespacedValidator)
-		if ok {
-			if _, pkFound := nsval["pk"]; !pkFound {
-				nsval["pk"] = record.PublicKeyValidator{}
-			}
-			if _, ipnsFound := nsval["ipns"]; !ipnsFound {
-				nsval["ipns"] = ipns.Validator{KeyBook: h.Peerstore()}
-			}
-		} else {
-			return errors.New("the default Validator was changed without being marked as changed")
-		}
-	}
-	return nil
-}
+func (c *Config) ApplyFallbacks(h host.Host) error { _ = "STUB: not implemented"; return nil }
 
 // Option DHT option type.
 type Option func(*Config) error
@@ -143,39 +118,7 @@ var Defaults = func(o *Config) error {
 }
 
 func (c *Config) Validate() error {
+	_ = "STUB: not implemented"
 	// Configuration is validated and enforced only if prefix matches Amino DHT
-	if c.ProtocolPrefix != DefaultPrefix {
-		return nil
-	}
-	if c.BucketSize != amino.DefaultBucketSize {
-		return fmt.Errorf("protocol prefix %s must use bucket size %d", DefaultPrefix, amino.DefaultBucketSize)
-	}
-	if !c.EnableProviders {
-		return fmt.Errorf("protocol prefix %s must have providers enabled", DefaultPrefix)
-	}
-	if !c.EnableValues {
-		return fmt.Errorf("protocol prefix %s must have values enabled", DefaultPrefix)
-	}
-
-	nsval, isNSVal := c.Validator.(record.NamespacedValidator)
-	if !isNSVal {
-		return fmt.Errorf("protocol prefix %s must use a namespaced Validator", DefaultPrefix)
-	}
-
-	if len(nsval) != 2 {
-		return fmt.Errorf("protocol prefix %s must have exactly two namespaced validators - /pk and /ipns", DefaultPrefix)
-	}
-
-	if pkVal, pkValFound := nsval["pk"]; !pkValFound {
-		return fmt.Errorf("protocol prefix %s must support the /pk namespaced Validator", DefaultPrefix)
-	} else if _, ok := pkVal.(record.PublicKeyValidator); !ok {
-		return fmt.Errorf("protocol prefix %s must use the record.PublicKeyValidator for the /pk namespace", DefaultPrefix)
-	}
-
-	if ipnsVal, ipnsValFound := nsval["ipns"]; !ipnsValFound {
-		return fmt.Errorf("protocol prefix %s must support the /ipns namespaced Validator", DefaultPrefix)
-	} else if _, ok := ipnsVal.(ipns.Validator); !ok {
-		return fmt.Errorf("protocol prefix %s must use ipns.Validator for the /ipns namespace", DefaultPrefix)
-	}
 	return nil
 }

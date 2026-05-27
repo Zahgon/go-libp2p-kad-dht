@@ -2,7 +2,6 @@ package dht
 
 import (
 	"context"
-	"encoding/json"
 	"sync"
 
 	"github.com/google/uuid"
@@ -18,12 +17,7 @@ type KeyKadID struct {
 }
 
 // NewKeyKadID creates a KeyKadID from a string Kademlia ID.
-func NewKeyKadID(k string) *KeyKadID {
-	return &KeyKadID{
-		Key: k,
-		Kad: kbucket.ConvertKey(k),
-	}
-}
+func NewKeyKadID(k string) *KeyKadID { _ = "STUB: not implemented"; return nil }
 
 // PeerKadID contains a libp2p Peer ID and a binary Kademlia ID.
 type PeerKadID struct {
@@ -32,29 +26,13 @@ type PeerKadID struct {
 }
 
 // NewPeerKadID creates a PeerKadID from a libp2p Peer ID.
-func NewPeerKadID(p peer.ID) *PeerKadID {
-	return &PeerKadID{
-		Peer: p,
-		Kad:  kbucket.ConvertPeerID(p),
-	}
-}
+func NewPeerKadID(p peer.ID) *PeerKadID { _ = "STUB: not implemented"; return nil }
 
 // NewPeerKadIDSlice creates a slice of PeerKadID from the passed slice of libp2p Peer IDs.
-func NewPeerKadIDSlice(p []peer.ID) []*PeerKadID {
-	r := make([]*PeerKadID, len(p))
-	for i := range p {
-		r[i] = NewPeerKadID(p[i])
-	}
-	return r
-}
+func NewPeerKadIDSlice(p []peer.ID) []*PeerKadID { _ = "STUB: not implemented"; return nil }
 
 // OptPeerKadID returns a pointer to a PeerKadID or nil if the passed Peer ID is it's default value.
-func OptPeerKadID(p peer.ID) *PeerKadID {
-	if p == "" {
-		return nil
-	}
-	return NewPeerKadID(p)
-}
+func OptPeerKadID(p peer.ID) *PeerKadID { _ = "STUB: not implemented"; return nil }
 
 // NewLookupEvent creates a LookupEvent automatically converting the node
 // libp2p Peer ID to a PeerKadID and the string Kademlia key to a KeyKadID.
@@ -66,14 +44,8 @@ func NewLookupEvent(
 	response *LookupUpdateEvent,
 	terminate *LookupTerminateEvent,
 ) *LookupEvent {
-	return &LookupEvent{
-		Node:      NewPeerKadID(node),
-		ID:        id,
-		Key:       NewKeyKadID(key),
-		Request:   request,
-		Response:  response,
-		Terminate: terminate,
-	}
+	_ = "STUB: not implemented"
+	return nil
 }
 
 // LookupEvent is emitted for every notable event that happens during a DHT lookup.
@@ -102,14 +74,8 @@ func NewLookupUpdateEvent(
 	queried []peer.ID,
 	unreachable []peer.ID,
 ) *LookupUpdateEvent {
-	return &LookupUpdateEvent{
-		Cause:       OptPeerKadID(cause),
-		Source:      OptPeerKadID(source),
-		Heard:       NewPeerKadIDSlice(heard),
-		Waiting:     NewPeerKadIDSlice(waiting),
-		Queried:     NewPeerKadIDSlice(queried),
-		Unreachable: NewPeerKadIDSlice(unreachable),
-	}
+	_ = "STUB: not implemented"
+	return nil
 }
 
 // LookupUpdateEvent describes a lookup state update event.
@@ -137,7 +103,8 @@ type LookupTerminateEvent struct {
 
 // NewLookupTerminateEvent creates a new lookup termination event with a given reason.
 func NewLookupTerminateEvent(reason LookupTerminationReason) *LookupTerminateEvent {
-	return &LookupTerminateEvent{Reason: reason}
+	_ = "STUB: not implemented"
+	return nil
 }
 
 // LookupTerminationReason captures reasons for terminating a lookup.
@@ -145,22 +112,11 @@ type LookupTerminationReason int
 
 // MarshalJSON returns the JSON encoding of the passed lookup termination reason.
 func (r LookupTerminationReason) MarshalJSON() ([]byte, error) {
-	return json.Marshal(r.String())
+	_ = "STUB: not implemented"
+	return nil, nil
 }
 
-func (r LookupTerminationReason) String() string {
-	switch r {
-	case LookupStopped:
-		return "stopped"
-	case LookupCancelled:
-		return "cancelled"
-	case LookupStarvation:
-		return "starvation"
-	case LookupCompleted:
-		return "completed"
-	}
-	panic("unreachable")
-}
+func (r LookupTerminationReason) String() string { _ = "STUB: not implemented"; return "" }
 
 const (
 	// LookupStopped indicates that the lookup was aborted by the user's stopFn.
@@ -189,33 +145,21 @@ type lookupEventChannel struct {
 
 // waitThenClose is spawned in a goroutine when the channel is registered. This
 // safely cleans up the channel when the context has been canceled.
-func (e *lookupEventChannel) waitThenClose() {
-	<-e.ctx.Done()
-	e.mu.Lock()
-	close(e.ch)
-	// 1. Signals that we're done.
-	// 2. Frees memory (in case we end up hanging on to this for a while).
-	e.ch = nil
-	e.mu.Unlock()
-}
+func (e *lookupEventChannel) waitThenClose() { _ = "STUB: not implemented"; return }
+
+// 1. Signals that we're done.
+// 2. Frees memory (in case we end up hanging on to this for a while).
 
 // send sends an event on the event channel, aborting if either the passed or
 // the internal context expire.
 func (e *lookupEventChannel) send(ctx context.Context, ev *LookupEvent) {
-	e.mu.Lock()
+	_ = "STUB: not implemented"
+
 	// Closed.
-	if e.ch == nil {
-		e.mu.Unlock()
-		return
-	}
-	// in case the passed context is unrelated, wait on both.
-	select {
-	case e.ch <- ev:
-	case <-e.ctx.Done():
-	case <-ctx.Done():
-	}
-	e.mu.Unlock()
+	return
 }
+
+// in case the passed context is unrelated, wait on both.
 
 // RegisterForLookupEvents registers a lookup event channel with the given context.
 // The returned context can be passed to DHT queries to receive lookup events on
@@ -224,10 +168,8 @@ func (e *lookupEventChannel) send(ctx context.Context, ev *LookupEvent) {
 // The passed context MUST be canceled when the caller is no longer interested
 // in query events.
 func RegisterForLookupEvents(ctx context.Context) (context.Context, <-chan *LookupEvent) {
-	ch := make(chan *LookupEvent, LookupEventBufferSize)
-	ech := &lookupEventChannel{ch: ch, ctx: ctx}
-	go ech.waitThenClose()
-	return context.WithValue(ctx, routingLookupKey{}, ech), ch
+	_ = "STUB: not implemented"
+	return *new(context.Context), nil
 }
 
 // LookupEventBufferSize is the number of events to buffer.
@@ -235,13 +177,6 @@ var LookupEventBufferSize = 16
 
 // PublishLookupEvent publishes a query event to the query event channel
 // associated with the given context, if any.
-func PublishLookupEvent(ctx context.Context, ev *LookupEvent) {
-	ich := ctx.Value(routingLookupKey{})
-	if ich == nil {
-		return
-	}
+func PublishLookupEvent(ctx context.Context, ev *LookupEvent) { _ = "STUB: not implemented"; return }
 
-	// We *want* to panic here.
-	ech := ich.(*lookupEventChannel)
-	ech.send(ctx, ev)
-}
+// We *want* to panic here.

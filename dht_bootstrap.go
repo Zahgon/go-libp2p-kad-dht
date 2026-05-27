@@ -40,29 +40,12 @@ func init() {
 // GetDefaultBootstrapPeerAddrInfos returns the peer.AddrInfos for the default
 // bootstrap peers so we can use these for initializing the DHT by passing these to the
 // BootstrapPeers(...) option.
-func GetDefaultBootstrapPeerAddrInfos() []peer.AddrInfo {
-	ds := make([]peer.AddrInfo, 0, len(DefaultBootstrapPeers))
-
-	for i := range DefaultBootstrapPeers {
-		info, err := peer.AddrInfoFromP2pAddr(DefaultBootstrapPeers[i])
-		if err != nil {
-			logger.Errorw("failed to convert bootstrapper address to peer addr info", "address",
-				DefaultBootstrapPeers[i].String(), err, "err")
-			continue
-		}
-		ds = append(ds, *info)
-	}
-	return ds
-}
+func GetDefaultBootstrapPeerAddrInfos() []peer.AddrInfo { _ = "STUB: not implemented"; return nil }
 
 // Bootstrap tells the DHT to get into a bootstrapped state satisfying the
 // IpfsRouter interface.
 func (dht *IpfsDHT) Bootstrap(ctx context.Context) (err error) {
-	_, end := tracer.Bootstrap(dhtName, ctx)
-	defer func() { end(err) }()
-
-	dht.fixRTIfNeeded()
-	dht.rtRefreshManager.RefreshNoWait()
+	_ = "STUB: not implemented"
 	return nil
 }
 
@@ -70,15 +53,11 @@ func (dht *IpfsDHT) Bootstrap(ctx context.Context) (err error) {
 //
 // The returned channel will block until the refresh finishes, then yield the
 // error and close. The channel is buffered and safe to ignore.
-func (dht *IpfsDHT) RefreshRoutingTable() <-chan error {
-	return dht.rtRefreshManager.Refresh(false)
-}
+func (dht *IpfsDHT) RefreshRoutingTable() <-chan error { _ = "STUB: not implemented"; return nil }
 
 // ForceRefresh acts like RefreshRoutingTable but forces the DHT to refresh all
 // buckets in the Routing Table irrespective of when they were last refreshed.
 //
 // The returned channel will block until the refresh finishes, then yield the
 // error and close. The channel is buffered and safe to ignore.
-func (dht *IpfsDHT) ForceRefresh() <-chan error {
-	return dht.rtRefreshManager.Refresh(true)
-}
+func (dht *IpfsDHT) ForceRefresh() <-chan error { _ = "STUB: not implemented"; return nil }

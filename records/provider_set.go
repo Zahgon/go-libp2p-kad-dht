@@ -14,21 +14,8 @@ type providerSet struct {
 	set       map[peer.ID]time.Time
 }
 
-func newProviderSet() *providerSet {
-	return &providerSet{
-		set: make(map[peer.ID]time.Time),
-	}
-}
+func newProviderSet() *providerSet { _ = "STUB: not implemented"; return nil }
 
-func (ps *providerSet) Add(p peer.ID) {
-	ps.setVal(p, time.Now())
-}
+func (ps *providerSet) Add(p peer.ID) { _ = "STUB: not implemented"; return }
 
-func (ps *providerSet) setVal(p peer.ID, t time.Time) {
-	_, found := ps.set[p]
-	if !found {
-		ps.providers = append(ps.providers, p)
-	}
-
-	ps.set[p] = t
-}
+func (ps *providerSet) setVal(p peer.ID, t time.Time) { _ = "STUB: not implemented"; return }

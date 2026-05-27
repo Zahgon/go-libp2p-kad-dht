@@ -1,13 +1,9 @@
 package dual
 
 import (
-	"errors"
-	"fmt"
 	"time"
 
 	"github.com/ipfs/go-datastore"
-	"github.com/ipfs/go-datastore/namespace"
-	"github.com/libp2p/go-libp2p-kad-dht/amino"
 	"github.com/libp2p/go-libp2p-kad-dht/dual"
 	pb "github.com/libp2p/go-libp2p-kad-dht/pb"
 	"github.com/libp2p/go-libp2p-kad-dht/provider"
@@ -52,386 +48,260 @@ type Option func(opt *config) error
 
 // getOpts creates a config and applies Options to it.
 func getOpts(opts []Option, d *dual.DHT) (config, error) {
-	cfg := config{
-		resumeCycle:       [2]bool{true, true},
-		reprovideInterval: [2]time.Duration{amino.DefaultReprovideInterval, amino.DefaultReprovideInterval},
-		maxReprovideDelay: [2]time.Duration{provider.DefaultMaxReprovideDelay, provider.DefaultMaxReprovideDelay},
-
-		offlineDelay:                    [2]time.Duration{provider.DefaultOfflineDelay, provider.DefaultOfflineDelay},
-		connectivityCheckOnlineInterval: [2]time.Duration{provider.DefaultConnectivityCheckOnlineInterval, provider.DefaultConnectivityCheckOnlineInterval},
-		sendProviderRecordTimeout:       [2]time.Duration{provider.DefaultSendProviderRecordTimeout, provider.DefaultSendProviderRecordTimeout},
-		loggerNames:                     [2]string{DefaultLoggerNameLAN, DefaultLoggerNameWAN},
-
-		maxWorkers:               [2]int{4, 4},
-		dedicatedPeriodicWorkers: [2]int{2, 2},
-		dedicatedBurstWorkers:    [2]int{1, 1},
-		maxProvideConnsPerWorker: [2]int{20, 20},
-	}
-
-	// Apply options
-	for i, opt := range opts {
-		if err := opt(&cfg); err != nil {
-			return config{}, fmt.Errorf("dual dht provider option %d failed: %w", i, err)
-		}
-	}
-
-	// Resolve defaults
-	if cfg.msgSenders[lanID] == nil {
-		cfg.msgSenders[lanID] = d.LAN.MessageSender()
-	}
-	if cfg.msgSenders[wanID] == nil {
-		cfg.msgSenders[wanID] = d.WAN.MessageSender()
-	}
-
-	// Validate config
-	if cfg.dedicatedPeriodicWorkers[lanID]+cfg.dedicatedBurstWorkers[lanID] > cfg.maxWorkers[lanID] {
-		return config{}, errors.New("provider config: total dedicated workers exceed max workers")
-	}
-	if cfg.dedicatedPeriodicWorkers[wanID]+cfg.dedicatedBurstWorkers[wanID] > cfg.maxWorkers[wanID] {
-		return config{}, errors.New("provider config: total dedicated workers exceed max workers")
-	}
-	if cfg.datastores[lanID] != nil && cfg.datastores[lanID] == cfg.datastores[wanID] {
-		return config{}, errors.New("provider config: LAN and WAN datastores cannot be the same")
-	}
-	return cfg, nil
+	_ = "STUB: not implemented"
+	return *new(config), nil
 }
+
+// Apply options
+
+// Resolve defaults
+
+// Validate config
 
 func withResumeCycle(resume bool, dhts ...uint8) Option {
-	return func(cfg *config) error {
-		for _, dht := range dhts {
-			cfg.resumeCycle[dht] = resume
-		}
-		return nil
-	}
+	_ = "STUB: not implemented"
+	return *new(Option)
 }
 
-func WithResumeCycle(resume bool) Option {
-	return withResumeCycle(resume, lanID, wanID)
-}
+func WithResumeCycle(resume bool) Option { _ = "STUB: not implemented"; return *new(Option) }
 
-func WithResumeCycleLAN(resume bool) Option {
-	return withResumeCycle(resume, lanID)
-}
+func WithResumeCycleLAN(resume bool) Option { _ = "STUB: not implemented"; return *new(Option) }
 
-func WithResumeCycleWAN(resume bool) Option {
-	return withResumeCycle(resume, wanID)
-}
+func WithResumeCycleWAN(resume bool) Option { _ = "STUB: not implemented"; return *new(Option) }
 
-func WithKeystore(ks keystore.Keystore) Option {
-	return func(cfg *config) error {
-		if ks == nil {
-			return errors.New("provider config: keystore cannot be nil")
-		}
-		cfg.keystore = ks
-		return nil
-	}
-}
+func WithKeystore(ks keystore.Keystore) Option { _ = "STUB: not implemented"; return *new(Option) }
 
 func withDatastore(ds datastore.Batching, dhts ...uint8) Option {
-	return func(cfg *config) error {
-		if ds == nil {
-			return errors.New("provider config: datastore cannot be nil")
-		}
-		switch len(dhts) {
-		case 1:
-			cfg.datastores[dhts[0]] = ds
-		case 2:
-			for _, dht := range dhts {
-				cfg.datastores[dht] = namespace.Wrap(ds, datastore.NewKey(descriptors[dht]))
-			}
-		default:
-			return errors.New("provider config: invalid number of dhts specified")
-		}
-		return nil
-	}
+	_ = "STUB: not implemented"
+	return *new(Option)
 }
 
-func WithDatastore(ds datastore.Batching) Option {
-	return withDatastore(ds, lanID, wanID)
-}
+func WithDatastore(ds datastore.Batching) Option { _ = "STUB: not implemented"; return *new(Option) }
 
-func WithDatastoreLAN(ds datastore.Batching) Option {
-	return withDatastore(ds, lanID)
-}
+func WithDatastoreLAN(ds datastore.Batching) Option { _ = "STUB: not implemented"; return *new(Option) }
 
-func WithDatastoreWAN(ds datastore.Batching) Option {
-	return withDatastore(ds, wanID)
-}
+func WithDatastoreWAN(ds datastore.Batching) Option { _ = "STUB: not implemented"; return *new(Option) }
 
 func withReprovideInterval(reprovideInterval time.Duration, dhts ...uint8) Option {
-	return func(cfg *config) error {
-		if reprovideInterval < 0 {
-			return fmt.Errorf("reprovide interval must be >= 0 (use 0 to disable the schedule), got %s", reprovideInterval)
-		}
-		for _, dht := range dhts {
-			cfg.reprovideInterval[dht] = reprovideInterval
-		}
-		return nil
-	}
+	_ = "STUB: not implemented"
+	return *new(Option)
 }
 
 // WithReprovideInterval sets the reprovide interval for both the LAN and
 // WAN providers. See [provider.WithReprovideInterval] for the no-schedule
 // (burst-only) semantics when set to 0.
 func WithReprovideInterval(reprovideInterval time.Duration) Option {
-	return withReprovideInterval(reprovideInterval, lanID, wanID)
+	_ = "STUB: not implemented"
+	return *new(Option)
 }
 
 // WithReprovideIntervalLAN sets the reprovide interval for the LAN
 // provider. See [provider.WithReprovideInterval] for the no-schedule
 // (burst-only) semantics when set to 0.
 func WithReprovideIntervalLAN(reprovideInterval time.Duration) Option {
-	return withReprovideInterval(reprovideInterval, lanID)
+	_ = "STUB: not implemented"
+	return *new(Option)
 }
 
 // WithReprovideIntervalWAN sets the reprovide interval for the WAN
 // provider. See [provider.WithReprovideInterval] for the no-schedule
 // (burst-only) semantics when set to 0.
 func WithReprovideIntervalWAN(reprovideInterval time.Duration) Option {
-	return withReprovideInterval(reprovideInterval, wanID)
+	_ = "STUB: not implemented"
+	return *new(Option)
 }
 
 func withMaxReprovideDelay(maxReprovideDelay time.Duration, dhts ...uint8) Option {
-	return func(cfg *config) error {
-		if maxReprovideDelay <= 0 {
-			return fmt.Errorf("max reprovide delay must be positive, got %s", maxReprovideDelay)
-		}
-		for _, dht := range dhts {
-			cfg.maxReprovideDelay[dht] = maxReprovideDelay
-		}
-		return nil
-	}
+	_ = "STUB: not implemented"
+	return *new(Option)
 }
 
 func WithMaxReprovideDelay(maxReprovideDelay time.Duration) Option {
-	return withMaxReprovideDelay(maxReprovideDelay, lanID, wanID)
+	_ = "STUB: not implemented"
+	return *new(Option)
 }
 
 func WithMaxReprovideDelayLAN(maxReprovideDelay time.Duration) Option {
-	return withMaxReprovideDelay(maxReprovideDelay, lanID)
+	_ = "STUB: not implemented"
+	return *new(Option)
 }
 
 func WithMaxReprovideDelayWAN(maxReprovideDelay time.Duration) Option {
-	return withMaxReprovideDelay(maxReprovideDelay, wanID)
+	_ = "STUB: not implemented"
+	return *new(Option)
 }
 
 func withOfflineDelay(offlineDelay time.Duration, dhts ...uint8) Option {
-	return func(cfg *config) error {
-		if offlineDelay < 0 {
-			return fmt.Errorf("invalid offline delay %s", offlineDelay)
-		}
-		for _, dht := range dhts {
-			cfg.offlineDelay[dht] = offlineDelay
-		}
-		return nil
-	}
+	_ = "STUB: not implemented"
+	return *new(Option)
 }
 
 func WithOfflineDelay(offlineDelay time.Duration) Option {
-	return withOfflineDelay(offlineDelay, lanID, wanID)
+	_ = "STUB: not implemented"
+	return *new(Option)
 }
 
 func WithOfflineDelayLAN(offlineDelay time.Duration) Option {
-	return withOfflineDelay(offlineDelay, lanID)
+	_ = "STUB: not implemented"
+	return *new(Option)
 }
 
 func WithOfflineDelayWAN(offlineDelay time.Duration) Option {
-	return withOfflineDelay(offlineDelay, wanID)
+	_ = "STUB: not implemented"
+	return *new(Option)
 }
 
 func withConnectivityCheckOnlineInterval(onlineInterval time.Duration, dhts ...uint8) Option {
-	return func(cfg *config) error {
-		if onlineInterval <= 0 {
-			return fmt.Errorf("invalid connectivity check online interval %s", onlineInterval)
-		}
-		for _, dht := range dhts {
-			cfg.connectivityCheckOnlineInterval[dht] = onlineInterval
-		}
-		return nil
-	}
+	_ = "STUB: not implemented"
+	return *new(Option)
 }
 
 func WithConnectivityCheckOnlineInterval(onlineInterval time.Duration) Option {
-	return withConnectivityCheckOnlineInterval(onlineInterval, lanID, wanID)
+	_ = "STUB: not implemented"
+	return *new(Option)
 }
 
 func WithConnectivityCheckOnlineIntervalLAN(onlineInterval time.Duration) Option {
-	return withConnectivityCheckOnlineInterval(onlineInterval, lanID)
+	_ = "STUB: not implemented"
+	return *new(Option)
 }
 
 func WithConnectivityCheckOnlineIntervalWAN(onlineInterval time.Duration) Option {
-	return withConnectivityCheckOnlineInterval(onlineInterval, wanID)
+	_ = "STUB: not implemented"
+	return *new(Option)
 }
 
 func withConnectivityCheckOfflineInterval(offlineInterval time.Duration, dhts ...uint8) Option {
-	return func(cfg *config) error {
-		if offlineInterval <= 0 {
-			return fmt.Errorf("invalid connectivity check offline interval %s", offlineInterval)
-		}
-		for _, dht := range dhts {
-			cfg.connectivityCheckOfflineInterval[dht] = offlineInterval
-		}
-		return nil
-	}
+	_ = "STUB: not implemented"
+	return *new(Option)
 }
 
 func WithConnectivityCheckOfflineInterval(offlineInterval time.Duration) Option {
-	return withConnectivityCheckOfflineInterval(offlineInterval, lanID, wanID)
+	_ = "STUB: not implemented"
+	return *new(Option)
 }
 
 func WithConnectivityCheckOfflineIntervalLAN(offlineInterval time.Duration) Option {
-	return withConnectivityCheckOfflineInterval(offlineInterval, lanID)
+	_ = "STUB: not implemented"
+	return *new(Option)
 }
 
 func WithConnectivityCheckOfflineIntervalWAN(offlineInterval time.Duration) Option {
-	return withConnectivityCheckOfflineInterval(offlineInterval, wanID)
+	_ = "STUB: not implemented"
+	return *new(Option)
 }
 
 func withSendProviderRecordTimeout(timeout time.Duration, dhts ...uint8) Option {
-	return func(cfg *config) error {
-		if timeout <= 0 {
-			return fmt.Errorf("send provider record timeout must be greater than 0, got %s", timeout)
-		}
-		for _, dht := range dhts {
-			cfg.sendProviderRecordTimeout[dht] = timeout
-		}
-		return nil
-	}
+	_ = "STUB: not implemented"
+	return *new(Option)
 }
 
 // WithSendProviderRecordTimeout sets the per-peer ADD_PROVIDER RPC timeout
 // for both the LAN and WAN providers. See
 // [provider.WithSendProviderRecordTimeout].
 func WithSendProviderRecordTimeout(timeout time.Duration) Option {
-	return withSendProviderRecordTimeout(timeout, lanID, wanID)
+	_ = "STUB: not implemented"
+	return *new(Option)
 }
 
 // WithSendProviderRecordTimeoutLAN sets the per-peer ADD_PROVIDER RPC timeout
 // for the LAN provider. See [provider.WithSendProviderRecordTimeout].
 func WithSendProviderRecordTimeoutLAN(timeout time.Duration) Option {
-	return withSendProviderRecordTimeout(timeout, lanID)
+	_ = "STUB: not implemented"
+	return *new(Option)
 }
 
 // WithSendProviderRecordTimeoutWAN sets the per-peer ADD_PROVIDER RPC timeout
 // for the WAN provider. See [provider.WithSendProviderRecordTimeout].
 func WithSendProviderRecordTimeoutWAN(timeout time.Duration) Option {
-	return withSendProviderRecordTimeout(timeout, wanID)
+	_ = "STUB: not implemented"
+	return *new(Option)
 }
 
 func withMaxWorkers(maxWorkers int, dhts ...uint8) Option {
-	return func(cfg *config) error {
-		if maxWorkers <= 0 {
-			return fmt.Errorf("invalid max workers %d", maxWorkers)
-		}
-		for _, dht := range dhts {
-			cfg.maxWorkers[dht] = maxWorkers
-		}
-		return nil
-	}
+	_ = "STUB: not implemented"
+	return *new(Option)
 }
 
-func WithMaxWorkers(maxWorkers int) Option {
-	return withMaxWorkers(maxWorkers, lanID, wanID)
-}
+func WithMaxWorkers(maxWorkers int) Option { _ = "STUB: not implemented"; return *new(Option) }
 
-func WithMaxWorkersLAN(maxWorkers int) Option {
-	return withMaxWorkers(maxWorkers, lanID)
-}
+func WithMaxWorkersLAN(maxWorkers int) Option { _ = "STUB: not implemented"; return *new(Option) }
 
-func WithMaxWorkersWAN(maxWorkers int) Option {
-	return withMaxWorkers(maxWorkers, wanID)
-}
+func WithMaxWorkersWAN(maxWorkers int) Option { _ = "STUB: not implemented"; return *new(Option) }
 
 func withDedicatedPeriodicWorkers(dedicatedPeriodicWorkers int, dhts ...uint8) Option {
-	return func(cfg *config) error {
-		if dedicatedPeriodicWorkers < 0 {
-			return fmt.Errorf("invalid dedicated periodic workers %d", dedicatedPeriodicWorkers)
-		}
-		for _, dht := range dhts {
-			cfg.dedicatedPeriodicWorkers[dht] = dedicatedPeriodicWorkers
-		}
-		return nil
-	}
+	_ = "STUB: not implemented"
+	return *new(Option)
 }
 
 func WithDedicatedPeriodicWorkers(dedicatedPeriodicWorkers int) Option {
-	return withDedicatedPeriodicWorkers(dedicatedPeriodicWorkers, lanID, wanID)
+	_ = "STUB: not implemented"
+	return *new(Option)
 }
 
 func WithDedicatedPeriodicWorkersLAN(dedicatedPeriodicWorkers int) Option {
-	return withDedicatedPeriodicWorkers(dedicatedPeriodicWorkers, lanID)
+	_ = "STUB: not implemented"
+	return *new(Option)
 }
 
 func WithDedicatedPeriodicWorkersWAN(dedicatedPeriodicWorkers int) Option {
-	return withDedicatedPeriodicWorkers(dedicatedPeriodicWorkers, wanID)
+	_ = "STUB: not implemented"
+	return *new(Option)
 }
 
 func withDedicatedBurstWorkers(dedicatedBurstWorkers int, dhts ...uint8) Option {
-	return func(cfg *config) error {
-		if dedicatedBurstWorkers < 0 {
-			return fmt.Errorf("invalid dedicated burst workers %d", dedicatedBurstWorkers)
-		}
-		for _, dht := range dhts {
-			cfg.dedicatedBurstWorkers[dht] = dedicatedBurstWorkers
-		}
-		return nil
-	}
+	_ = "STUB: not implemented"
+	return *new(Option)
 }
 
 func WithDedicatedBurstWorkers(dedicatedBurstWorkers int) Option {
-	return withDedicatedBurstWorkers(dedicatedBurstWorkers, lanID, wanID)
+	_ = "STUB: not implemented"
+	return *new(Option)
 }
 
 func WithDedicatedBurstWorkersLAN(dedicatedBurstWorkers int) Option {
-	return withDedicatedBurstWorkers(dedicatedBurstWorkers, lanID)
+	_ = "STUB: not implemented"
+	return *new(Option)
 }
 
 func WithDedicatedBurstWorkersWAN(dedicatedBurstWorkers int) Option {
-	return withDedicatedBurstWorkers(dedicatedBurstWorkers, wanID)
+	_ = "STUB: not implemented"
+	return *new(Option)
 }
 
 func withMaxProvideConnsPerWorker(maxProvideConnsPerWorker int, dhts ...uint8) Option {
-	return func(cfg *config) error {
-		if maxProvideConnsPerWorker <= 0 {
-			return fmt.Errorf("invalid max provide conns per worker %d", maxProvideConnsPerWorker)
-		}
-		for _, dht := range dhts {
-			cfg.maxProvideConnsPerWorker[dht] = maxProvideConnsPerWorker
-		}
-		return nil
-	}
+	_ = "STUB: not implemented"
+	return *new(Option)
 }
 
 func WithMaxProvideConnsPerWorker(maxProvideConnsPerWorker int) Option {
-	return withMaxProvideConnsPerWorker(maxProvideConnsPerWorker, lanID, wanID)
+	_ = "STUB: not implemented"
+	return *new(Option)
 }
 
 func WithMaxProvideConnsPerWorkerLAN(maxProvideConnsPerWorker int) Option {
-	return withMaxProvideConnsPerWorker(maxProvideConnsPerWorker, lanID)
+	_ = "STUB: not implemented"
+	return *new(Option)
 }
 
 func WithMaxProvideConnsPerWorkerWAN(maxProvideConnsPerWorker int) Option {
-	return withMaxProvideConnsPerWorker(maxProvideConnsPerWorker, wanID)
+	_ = "STUB: not implemented"
+	return *new(Option)
 }
 
 func withMessageSender(msgSender pb.MessageSender, dhts ...uint8) Option {
-	return func(cfg *config) error {
-		if msgSender == nil {
-			return errors.New("provider config: message sender cannot be nil")
-		}
-		for _, dht := range dhts {
-			cfg.msgSenders[dht] = msgSender
-		}
-		return nil
-	}
+	_ = "STUB: not implemented"
+	return *new(Option)
 }
 
 func WithMessageSenderLAN(msgSender pb.MessageSender) Option {
-	return withMessageSender(msgSender, lanID)
+	_ = "STUB: not implemented"
+	return *new(Option)
 }
 
 func WithMessageSenderWAN(msgSender pb.MessageSender) Option {
-	return withMessageSender(msgSender, wanID)
+	_ = "STUB: not implemented"
+	return *new(Option)
 }
 
 // WithLoggerName sets the go-log logger names for both the WAN and LAN DHT
@@ -439,31 +309,13 @@ func WithMessageSenderWAN(msgSender pb.MessageSender) Option {
 //
 // The logger for the WAN Provider will be set to loggerName, and the logger
 // for the LAN Provider will be set to loggerName + DefaultLoggerNameLANSuffix.
-func WithLoggerName(loggerName string) Option {
-	return withLoggerName(loggerName, lanID, wanID)
-}
+func WithLoggerName(loggerName string) Option { _ = "STUB: not implemented"; return *new(Option) }
 
-func WithLoggerNameLAN(loggerName string) Option {
-	return withLoggerName(loggerName, lanID)
-}
+func WithLoggerNameLAN(loggerName string) Option { _ = "STUB: not implemented"; return *new(Option) }
 
-func WithLoggerNameWAN(loggerName string) Option {
-	return withLoggerName(loggerName, wanID)
-}
+func WithLoggerNameWAN(loggerName string) Option { _ = "STUB: not implemented"; return *new(Option) }
 
 func withLoggerName(loggerName string, dhts ...uint8) Option {
-	return func(cfg *config) error {
-		if len(loggerName) > 0 {
-			switch len(dhts) {
-			case 1:
-				cfg.loggerNames[dhts[0]] = loggerName
-			case 2:
-				cfg.loggerNames[wanID] = loggerName
-				cfg.loggerNames[lanID] = loggerName + "/" + descriptors[lanID]
-			default:
-				return errors.New("invalid number of dhts specified")
-			}
-		}
-		return nil
-	}
+	_ = "STUB: not implemented"
+	return *new(Option)
 }
